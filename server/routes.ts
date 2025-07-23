@@ -33,6 +33,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.put("/api/vendors/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const vendor = insertVendorSchema.parse({
+        ...req.body,
+        name: req.body.name.toUpperCase(),
+        number: req.body.number
+      });
+      const updated = await storage.updateVendor(id, vendor);
+      if (!updated) {
+        return res.status(404).json({ message: "Vendor not found" });
+      }
+      res.json(updated);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid vendor data" });
+    }
+  });
+
   app.delete("/api/vendors/:id", async (req, res) => {
     try {
       const id = parseInt(req.params.id);

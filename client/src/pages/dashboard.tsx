@@ -26,6 +26,8 @@ export default function Dashboard() {
   const today = new Date().toISOString().split('T')[0];
   const [showAddVendor, setShowAddVendor] = useState(false);
   const [showDayStart, setShowDayStart] = useState(false);
+  const [showEditVendor, setShowEditVendor] = useState(false);
+  const [editingVendor, setEditingVendor] = useState<Vendor | null>(null);
   const [newVendor, setNewVendor] = useState({ number: "", name: "" });
   const [saleAmount, setSaleAmount] = useState("");
   const [dayStartDifferences, setDayStartDifferences] = useState<{[key: number]: string}>({});
@@ -55,6 +57,24 @@ export default function Dashboard() {
     },
     onError: () => {
       toast({ title: "Error al agregar vendedor", variant: "destructive" });
+    },
+  });
+
+  // Edit vendor mutation
+  const editVendorMutation = useMutation({
+    mutationFn: async ({ id, vendor }: { id: number; vendor: { number: string; name: string } }) => {
+      const response = await apiRequest("PUT", `/api/vendors/${id}`, vendor);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/vendors"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/dashboard"] });
+      setShowEditVendor(false);
+      setEditingVendor(null);
+      toast({ title: "Vendedor actualizado exitosamente" });
+    },
+    onError: () => {
+      toast({ title: "Error al actualizar vendedor", variant: "destructive" });
     },
   });
 
@@ -136,6 +156,21 @@ export default function Dashboard() {
     }
   };
 
+  const handleEditVendor = (vendor: Vendor) => {
+    setEditingVendor(vendor);
+    setShowEditVendor(true);
+  };
+
+  const handleEditVendorSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (editingVendor) {
+      editVendorMutation.mutate({
+        id: editingVendor.id,
+        vendor: { number: editingVendor.number, name: editingVendor.name }
+      });
+    }
+  };
+
   const handleDifferenceChange = (vendorId: number, value: string) => {
     setDayStartDifferences(prev => ({
       ...prev,
@@ -154,14 +189,27 @@ export default function Dashboard() {
     }
   };
 
+  // Sort vendors by accumulated phone sales (green history) - lowest to highest
+  const sortedDashboardData = [...dashboardData].sort((a, b) => {
+    const aPhoneTotal = parseFloat(a.phoneToday || "0") + parseFloat(a.startingDifference || "0");
+    const bPhoneTotal = parseFloat(b.phoneToday || "0") + parseFloat(b.startingDifference || "0");
+    return aPhoneTotal - bPhoneTotal;
+  });
+
   // Calculate totals
   const totalPhoneToday = dashboardData.reduce((sum, data) => sum + parseFloat(data.phoneToday || "0"), 0);
   const totalTvYear = dashboardData.reduce((sum, data) => sum + parseFloat(data.tvTotal || "0"), 0);
   const totalBalance = totalPhoneToday + totalTvYear;
 
-  // Calculate max value for chart scaling
-  const maxValue = Math.max(...dashboardData.map(data => parseFloat(data.phoneToday || "0")));
-  const chartScale = maxValue > 0 ? maxValue * 1.1 : 100000;
+  // Calculate max value for chart scaling including starting differences
+  const chartData = dashboardData.map(data => {
+    const phoneToday = parseFloat(data.phoneToday || "0");
+    const startingDiff = parseFloat(data.startingDifference || "0");
+    return phoneToday + startingDiff;
+  });
+  const maxValue = Math.max(...chartData, 0);
+  const minValue = Math.min(...chartData, 0);
+  const chartScale = Math.max(Math.abs(maxValue), Math.abs(minValue)) * 1.1 || 100000;
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -345,6 +393,54 @@ export default function Dashboard() {
               </Dialog>
             </div>
           </div>
+
+          {/* Edit Vendor Dialog */}
+          <Dialog open={showEditVendor} onOpenChange={setShowEditVendor}>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Editar Vendedor</DialogTitle>
+              </DialogHeader>
+              {editingVendor && (
+                <form onSubmit={handleEditVendorSubmit} className="space-y-4">
+                  <div>
+                    <Label htmlFor="edit-number">Número de Vendedor</Label>
+                    <Input
+                      id="edit-number"
+                      value={editingVendor.number}
+                      onChange={(e) => setEditingVendor({ ...editingVendor, number: e.target.value })}
+                      placeholder="Ej: 12345678"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="edit-name">Nombre Completo</Label>
+                    <Input
+                      id="edit-name"
+                      value={editingVendor.name}
+                      onChange={(e) => setEditingVendor({ ...editingVendor, name: e.target.value })}
+                      placeholder="Ej: María García López"
+                      required
+                    />
+                  </div>
+                  <div className="flex justify-end space-x-3 pt-4">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => {
+                        setShowEditVendor(false);
+                        setEditingVendor(null);
+                      }}
+                    >
+                      Cancelar
+                    </Button>
+                    <Button type="submit" disabled={editVendorMutation.isPending}>
+                      Actualizar Vendedor
+                    </Button>
+                  </div>
+                </form>
+              )}
+            </DialogContent>
+          </Dialog>
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
@@ -357,7 +453,7 @@ export default function Dashboard() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {dashboardData.map((data) => (
+                {sortedDashboardData.map((data) => (
                   <TableRow key={data.vendor.id}>
                     <TableCell className="font-medium">{data.vendor.number}</TableCell>
                     <TableCell>
@@ -380,7 +476,11 @@ export default function Dashboard() {
                     </TableCell>
                     <TableCell>
                       <div className="flex space-x-2">
-                        <Button size="sm" variant="ghost">
+                        <Button 
+                          size="sm" 
+                          variant="ghost"
+                          onClick={() => handleEditVendor(data.vendor)}
+                        >
                           <Edit className="w-4 h-4" />
                         </Button>
                         <Button
@@ -428,18 +528,39 @@ export default function Dashboard() {
 
                 {/* Bars */}
                 <div className="absolute bottom-0 inset-x-0 flex items-end justify-around h-full px-4">
-                  {dashboardData.map((data) => {
+                  {/* Zero line for negative values */}
+                  <div 
+                    className="absolute left-0 right-0 border-t border-gray-400"
+                    style={{ 
+                      bottom: `${chartScale > 0 ? (Math.abs(minValue) / chartScale) * 100 : 50}%` 
+                    }}
+                  />
+                  
+                  {sortedDashboardData.map((data) => {
                     const phoneAmount = parseFloat(data.phoneToday || "0");
-                    const height = chartScale > 0 ? (phoneAmount / chartScale) * 100 : 0;
+                    const startingDiff = parseFloat(data.startingDifference || "0");
+                    const totalAmount = phoneAmount + startingDiff;
+                    
+                    const isNegative = totalAmount < 0;
+                    const height = chartScale > 0 ? (Math.abs(totalAmount) / chartScale) * 50 : 0;
+                    const zeroLine = chartScale > 0 ? (Math.abs(minValue) / chartScale) * 100 : 50;
                     
                     return (
-                      <div key={data.vendor.id} className="flex flex-col items-center space-y-2">
+                      <div key={data.vendor.id} className="flex flex-col items-center space-y-2 relative">
                         <div
-                          className="w-8 bg-telefonia-500 rounded-t-sm transition-all duration-300 hover:bg-telefonia-600"
-                          style={{ height: `${height}%` }}
-                          title={`Telefonía: €${phoneAmount.toLocaleString('es-ES', { minimumFractionDigits: 2 })}`}
+                          className={`w-8 transition-all duration-300 ${
+                            isNegative 
+                              ? 'bg-red-500 hover:bg-red-600 rounded-b-sm' 
+                              : 'bg-telefonia-500 hover:bg-telefonia-600 rounded-t-sm'
+                          }`}
+                          style={{ 
+                            height: `${height}%`,
+                            position: 'absolute',
+                            bottom: isNegative ? `${zeroLine}%` : `${zeroLine - height}%`
+                          }}
+                          title={`Total: €${totalAmount.toLocaleString('es-ES', { minimumFractionDigits: 2 })} (Hoy: €${phoneAmount.toLocaleString('es-ES', { minimumFractionDigits: 2 })}, Diferencia: €${startingDiff.toLocaleString('es-ES', { minimumFractionDigits: 2 })})`}
                         />
-                        <span className="text-xs text-gray-600 transform -rotate-45 origin-left whitespace-nowrap">
+                        <span className="text-xs text-gray-600 font-medium mt-2" style={{ position: 'absolute', bottom: '-20px', whiteSpace: 'nowrap' }}>
                           {data.vendor.name.split(' ')[0]}
                         </span>
                       </div>
@@ -447,79 +568,54 @@ export default function Dashboard() {
                   })}
                 </div>
               </div>
-            </div>
 
-            {/* Legend */}
-            <div className="mt-6 flex justify-center space-x-6">
-              <div className="flex items-center">
-                <div className="w-4 h-4 bg-telefonia-500 rounded mr-2" />
-                <span className="text-sm text-gray-600">Telefonía (Diario)</span>
-              </div>
-              <div className="flex items-center">
-                <div className="w-4 h-4 bg-television-500 rounded mr-2" />
-                <span className="text-sm text-gray-600">Televisión (Anual)</span>
+              {/* Chart labels */}
+              <div className="mt-6 flex justify-around text-xs text-gray-600">
+                {sortedDashboardData.map((data) => (
+                  <div key={data.vendor.id} className="text-center">
+                    <div className="font-medium">{data.vendor.name.split(' ')[0]}</div>
+                    <div className="text-gray-500">
+                      €{(parseFloat(data.phoneToday || "0") + parseFloat(data.startingDifference || "0")).toLocaleString('es-ES', { minimumFractionDigits: 2 })}
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           </CardContent>
         </Card>
-
-        {/* Summary Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center">
-                <div className="flex-shrink-0">
-                  <div className="w-8 h-8 bg-telefonia-100 rounded-lg flex items-center justify-center">
-                    <Phone className="w-4 h-4 text-telefonia-600" />
-                  </div>
-                </div>
-                <div className="ml-4">
-                  <p className="text-sm font-medium text-gray-500">Total Telefonía Hoy</p>
-                  <p className="text-2xl font-semibold text-gray-900">
-                    €{totalPhoneToday.toLocaleString('es-ES', { minimumFractionDigits: 2 })}
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center">
-                <div className="flex-shrink-0">
-                  <div className="w-8 h-8 bg-television-100 rounded-lg flex items-center justify-center">
-                    <Tv className="w-4 h-4 text-television-600" />
-                  </div>
-                </div>
-                <div className="ml-4">
-                  <p className="text-sm font-medium text-gray-500">Total Televisión Anual</p>
-                  <p className="text-2xl font-semibold text-gray-900">
-                    €{totalTvYear.toLocaleString('es-ES', { minimumFractionDigits: 2 })}
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center">
-                <div className="flex-shrink-0">
-                  <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
-                    <TrendingUp className="w-4 h-4 text-blue-600" />
-                  </div>
-                </div>
-                <div className="ml-4">
-                  <p className="text-sm font-medium text-gray-500">Balance del Día</p>
-                  <p className="text-2xl font-semibold text-green-600">
-                    €{totalBalance.toLocaleString('es-ES', { minimumFractionDigits: 2 })}
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
       </div>
+
+      {/* Summary Card at bottom */}
+      <Card className="max-w-7xl mx-auto mb-6">
+        <CardContent className="p-6">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-center">
+            <div>
+              <div className="text-2xl font-bold text-telefonia-600">
+                €{totalPhoneToday.toLocaleString('es-ES', { minimumFractionDigits: 2 })}
+              </div>
+              <div className="text-sm text-gray-600">Telefonía Hoy</div>
+            </div>
+            <div>
+              <div className="text-2xl font-bold text-television-600">
+                €{totalTvYear.toLocaleString('es-ES', { minimumFractionDigits: 2 })}
+              </div>
+              <div className="text-sm text-gray-600">Televisión Total</div>
+            </div>
+            <div>
+              <div className="text-2xl font-bold text-blue-600">
+                €{totalBalance.toLocaleString('es-ES', { minimumFractionDigits: 2 })}
+              </div>
+              <div className="text-sm text-gray-600">Balance Total</div>
+            </div>
+            <div>
+              <div className="text-2xl font-bold text-purple-600">
+                {sortedDashboardData.length}
+              </div>
+              <div className="text-sm text-gray-600">Vendedores Activos</div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }
