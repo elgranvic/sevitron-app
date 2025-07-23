@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
@@ -255,6 +255,9 @@ export default function Dashboard() {
                 <DialogContent className="max-w-md">
                   <DialogHeader>
                     <DialogTitle>Arranque de Día - Diferencias</DialogTitle>
+                    <DialogDescription>
+                      Configure las diferencias del día anterior para cada vendedor
+                    </DialogDescription>
                   </DialogHeader>
                   <form onSubmit={handleDayStart} className="space-y-4">
                     <div className="space-y-3">
@@ -354,6 +357,9 @@ export default function Dashboard() {
                 <DialogContent>
                   <DialogHeader>
                     <DialogTitle>Agregar Nuevo Vendedor</DialogTitle>
+                    <DialogDescription>
+                      Complete la información del nuevo vendedor
+                    </DialogDescription>
                   </DialogHeader>
                   <form onSubmit={handleAddVendor} className="space-y-4">
                     <div>
@@ -399,6 +405,9 @@ export default function Dashboard() {
             <DialogContent>
               <DialogHeader>
                 <DialogTitle>Editar Vendedor</DialogTitle>
+                <DialogDescription>
+                  Modifique la información del vendedor
+                </DialogDescription>
               </DialogHeader>
               {editingVendor && (
                 <form onSubmit={handleEditVendorSubmit} className="space-y-4">

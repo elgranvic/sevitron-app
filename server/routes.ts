@@ -11,6 +11,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const vendors = await storage.getVendors();
       res.json(vendors);
     } catch (error) {
+      console.error("Error getting vendors:", error);
       res.status(500).json({ message: "Failed to get vendors" });
     }
   });

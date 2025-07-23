@@ -51,6 +51,22 @@ export default {
           "4": "var(--chart-4)",
           "5": "var(--chart-5)",
         },
+        telefonia: {
+          "50": "var(--telefonia-50)",
+          "100": "var(--telefonia-100)",
+          "500": "var(--telefonia-500)",
+          "600": "var(--telefonia-600)",
+          "700": "var(--telefonia-700)",
+          "800": "var(--telefonia-700)",
+        },
+        television: {
+          "50": "var(--television-50)",
+          "100": "var(--television-100)",
+          "500": "var(--television-500)",
+          "600": "var(--television-600)",
+          "700": "var(--television-700)",
+          "800": "var(--television-700)",
+        },
         sidebar: {
           DEFAULT: "var(--sidebar-background)",
           foreground: "var(--sidebar-foreground)",
