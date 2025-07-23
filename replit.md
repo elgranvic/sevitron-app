@@ -26,10 +26,11 @@ Preferred communication style: Simple, everyday language.
 - **Session Management**: PostgreSQL session store with connect-pg-simple
 
 ### Data Storage
-- **Database**: PostgreSQL (via Neon Database serverless)
+- **Database**: PostgreSQL (via Neon Database serverless) - IMPLEMENTED
 - **ORM**: Drizzle ORM for type-safe database operations
 - **Schema Management**: Centralized schema definitions in shared directory
 - **Migrations**: Drizzle Kit for database migrations
+- **Persistent Storage**: Vendors and historical data now persist across application restarts
 
 ## Key Components
 

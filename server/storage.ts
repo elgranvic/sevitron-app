@@ -12,6 +12,8 @@ import {
   type PhoneSalesHistory,
   type InsertPhoneSales
 } from "@shared/schema";
+import { db } from "./db";
+import { eq, and } from "drizzle-orm";
 
 export interface IStorage {
   // Vendor management
@@ -38,86 +40,101 @@ export interface IStorage {
   getAllTvSales(): Promise<TvSalesHistory[]>;
 }
 
-export class MemStorage implements IStorage {
-  private vendors: Map<number, Vendor> = new Map();
-  private dailySales: Map<string, DailySales> = new Map(); // key: `${vendorId}-${date}`
-  private tvSalesHistory: TvSalesHistory[] = [];
-  private phoneSalesHistory: PhoneSalesHistory[] = [];
-  private currentVendorId = 1;
-  private currentDailySalesId = 1;
-  private currentTvSalesId = 1;
-  private currentPhoneSalesId = 1;
-
+export class DatabaseStorage implements IStorage {
   constructor() {
-    // Initialize with some default vendors
-    this.createVendor({ number: "12345", name: "Eva García" });
-    this.createVendor({ number: "58153990", name: "Raquel Navalón" });
-    this.createVendor({ number: "67890", name: "Camilo Ruiz" });
+    this.initializeDefaultVendors();
+  }
+
+  private async initializeDefaultVendors() {
+    try {
+      // Check if vendors already exist
+      const existingVendors = await db.select().from(vendors).limit(1);
+      
+      if (existingVendors.length === 0) {
+        // Initialize with default vendors
+        await db.insert(vendors).values([
+          { number: "12345", name: "Eva García" },
+          { number: "58153990", name: "Raquel Navalón" },
+          { number: "67890", name: "Camilo Ruiz" }
+        ]);
+      }
+    } catch (error) {
+      console.error("Error initializing default vendors:", error);
+    }
   }
 
   async getVendors(): Promise<Vendor[]> {
-    return Array.from(this.vendors.values());
+    return await db.select().from(vendors);
   }
 
   async getVendor(id: number): Promise<Vendor | undefined> {
-    return this.vendors.get(id);
+    const [vendor] = await db.select().from(vendors).where(eq(vendors.id, id));
+    return vendor || undefined;
   }
 
   async getVendorByNumber(number: string): Promise<Vendor | undefined> {
-    return Array.from(this.vendors.values()).find(v => v.number === number);
+    const [vendor] = await db.select().from(vendors).where(eq(vendors.number, number));
+    return vendor || undefined;
   }
 
   async createVendor(vendor: InsertVendor): Promise<Vendor> {
-    const id = this.currentVendorId++;
-    const newVendor: Vendor = { ...vendor, id };
-    this.vendors.set(id, newVendor);
+    const [newVendor] = await db
+      .insert(vendors)
+      .values(vendor)
+      .returning();
     return newVendor;
   }
 
   async updateVendor(id: number, vendor: Partial<InsertVendor>): Promise<Vendor | undefined> {
-    const existing = this.vendors.get(id);
-    if (!existing) return undefined;
-    
-    const updated = { ...existing, ...vendor };
-    this.vendors.set(id, updated);
-    return updated;
+    const [updated] = await db
+      .update(vendors)
+      .set(vendor)
+      .where(eq(vendors.id, id))
+      .returning();
+    return updated || undefined;
   }
 
   async deleteVendor(id: number): Promise<boolean> {
-    return this.vendors.delete(id);
+    const result = await db.delete(vendors).where(eq(vendors.id, id));
+    return result.rowCount > 0;
   }
 
   async getDailySales(date: string): Promise<DailySales[]> {
-    return Array.from(this.dailySales.values()).filter(ds => ds.date === date);
+    return await db.select().from(dailySales).where(eq(dailySales.date, date));
   }
 
   async getDailySalesByVendor(vendorId: number, date: string): Promise<DailySales | undefined> {
-    const key = `${vendorId}-${date}`;
-    return this.dailySales.get(key);
+    const [sale] = await db
+      .select()
+      .from(dailySales)
+      .where(and(eq(dailySales.vendorId, vendorId), eq(dailySales.date, date)));
+    return sale || undefined;
   }
 
   async createOrUpdateDailySales(sales: InsertDailySales): Promise<DailySales> {
-    const key = `${sales.vendorId}-${sales.date}`;
-    const existing = this.dailySales.get(key);
+    const existing = await this.getDailySalesByVendor(sales.vendorId, sales.date);
     
     if (existing) {
-      const updated: DailySales = {
-        ...existing,
-        phoneAmount: sales.phoneAmount || existing.phoneAmount,
-        tvAmount: sales.tvAmount || existing.tvAmount,
-        startingDifference: sales.startingDifference || existing.startingDifference,
-      };
-      this.dailySales.set(key, updated);
+      const [updated] = await db
+        .update(dailySales)
+        .set({
+          phoneAmount: sales.phoneAmount || existing.phoneAmount,
+          tvAmount: sales.tvAmount || existing.tvAmount,
+          startingDifference: sales.startingDifference || existing.startingDifference,
+        })
+        .where(eq(dailySales.id, existing.id))
+        .returning();
       return updated;
     } else {
-      const newSales: DailySales = {
-        id: this.currentDailySalesId++,
-        ...sales,
-        phoneAmount: sales.phoneAmount || "0",
-        tvAmount: sales.tvAmount || "0",
-        startingDifference: sales.startingDifference || "0",
-      };
-      this.dailySales.set(key, newSales);
+      const [newSales] = await db
+        .insert(dailySales)
+        .values({
+          ...sales,
+          phoneAmount: sales.phoneAmount || "0",
+          tvAmount: sales.tvAmount || "0",
+          startingDifference: sales.startingDifference || "0",
+        })
+        .returning();
       return newSales;
     }
   }
@@ -135,12 +152,10 @@ export class MemStorage implements IStorage {
   }
 
   async addPhoneSale(sale: InsertPhoneSales): Promise<PhoneSalesHistory> {
-    const newSale: PhoneSalesHistory = {
-      id: this.currentPhoneSalesId++,
-      ...sale,
-      timestamp: new Date(),
-    };
-    this.phoneSalesHistory.push(newSale);
+    const [newSale] = await db
+      .insert(phoneSalesHistory)
+      .values(sale)
+      .returning();
 
     // Update daily sales
     const dailySale = await this.getDailySalesByVendor(sale.vendorId, sale.date);
@@ -159,16 +174,14 @@ export class MemStorage implements IStorage {
   }
 
   async getPhoneSalesForDate(date: string): Promise<PhoneSalesHistory[]> {
-    return this.phoneSalesHistory.filter(ps => ps.date === date);
+    return await db.select().from(phoneSalesHistory).where(eq(phoneSalesHistory.date, date));
   }
 
   async addTvSale(sale: InsertTvSales): Promise<TvSalesHistory> {
-    const newSale: TvSalesHistory = {
-      id: this.currentTvSalesId++,
-      ...sale,
-      timestamp: new Date(),
-    };
-    this.tvSalesHistory.push(newSale);
+    const [newSale] = await db
+      .insert(tvSalesHistory)
+      .values(sale)
+      .returning();
 
     // Update daily sales for today
     const today = new Date().toISOString().split('T')[0];
@@ -188,15 +201,14 @@ export class MemStorage implements IStorage {
   }
 
   async getTvSalesTotal(vendorId: number): Promise<string> {
-    const total = this.tvSalesHistory
-      .filter(ts => ts.vendorId === vendorId)
-      .reduce((sum, ts) => sum + parseFloat(ts.amount), 0);
+    const sales = await db.select().from(tvSalesHistory).where(eq(tvSalesHistory.vendorId, vendorId));
+    const total = sales.reduce((sum, ts) => sum + parseFloat(ts.amount), 0);
     return total.toString();
   }
 
   async getAllTvSales(): Promise<TvSalesHistory[]> {
-    return this.tvSalesHistory;
+    return await db.select().from(tvSalesHistory);
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
