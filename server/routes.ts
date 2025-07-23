@@ -1,0 +1,136 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { insertVendorSchema, insertTvSalesSchema, insertPhoneSalesSchema } from "@shared/schema";
+import { z } from "zod";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Vendor routes
+  app.get("/api/vendors", async (req, res) => {
+    try {
+      const vendors = await storage.getVendors();
+      res.json(vendors);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to get vendors" });
+    }
+  });
+
+  app.post("/api/vendors", async (req, res) => {
+    try {
+      const vendor = insertVendorSchema.parse(req.body);
+      const existing = await storage.getVendorByNumber(vendor.number);
+      if (existing) {
+        return res.status(400).json({ message: "Vendor number already exists" });
+      }
+      const newVendor = await storage.createVendor(vendor);
+      res.json(newVendor);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid vendor data" });
+    }
+  });
+
+  app.delete("/api/vendors/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const deleted = await storage.deleteVendor(id);
+      if (!deleted) {
+        return res.status(404).json({ message: "Vendor not found" });
+      }
+      res.json({ message: "Vendor deleted" });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete vendor" });
+    }
+  });
+
+  // Day start initialization
+  app.post("/api/day-start", async (req, res) => {
+    try {
+      const { date, differences } = req.body;
+      if (!Array.isArray(differences)) {
+        return res.status(400).json({ message: "Differences must be an array" });
+      }
+      await storage.initializeDayStart(date, differences);
+      res.json({ message: "Day initialized successfully" });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to initialize day" });
+    }
+  });
+
+  // Phone sales routes
+  app.post("/api/phone-sales", async (req, res) => {
+    try {
+      const saleData = {
+        ...req.body,
+        date: req.body.date || new Date().toISOString().split('T')[0]
+      };
+      const sale = insertPhoneSalesSchema.extend({
+        date: z.string()
+      }).parse(saleData);
+      
+      // Apply +18% bonus for Raquel Navalón (58153990)
+      const vendor = await storage.getVendor(sale.vendorId);
+      let amount = parseFloat(sale.amount);
+      if (vendor && vendor.number === "58153990") {
+        amount = amount * 1.18;
+      }
+      
+      const newSale = await storage.addPhoneSale({
+        ...sale,
+        amount: amount.toString()
+      });
+      res.json(newSale);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid phone sale data" });
+    }
+  });
+
+  // TV sales routes
+  app.post("/api/tv-sales", async (req, res) => {
+    try {
+      const sale = insertTvSalesSchema.parse(req.body);
+      
+      // Apply +18% bonus for Raquel Navalón (58153990)
+      const vendor = await storage.getVendor(sale.vendorId);
+      let amount = parseFloat(sale.amount);
+      if (vendor && vendor.number === "58153990") {
+        amount = amount * 1.18;
+      }
+      
+      const newSale = await storage.addTvSale({
+        ...sale,
+        amount: amount.toString()
+      });
+      res.json(newSale);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid TV sale data" });
+    }
+  });
+
+  // Dashboard data route
+  app.get("/api/dashboard/:date", async (req, res) => {
+    try {
+      const date = req.params.date;
+      const vendors = await storage.getVendors();
+      const dailySales = await storage.getDailySales(date);
+      
+      const dashboardData = await Promise.all(vendors.map(async (vendor) => {
+        const todaySales = dailySales.find(ds => ds.vendorId === vendor.id);
+        const tvTotal = await storage.getTvSalesTotal(vendor.id);
+        
+        return {
+          vendor,
+          phoneToday: todaySales?.phoneAmount || "0",
+          tvTotal: tvTotal,
+          startingDifference: todaySales?.startingDifference || "0",
+        };
+      }));
+      
+      res.json(dashboardData);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to get dashboard data" });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}

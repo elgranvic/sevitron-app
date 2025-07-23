@@ -1,0 +1,97 @@
+# Sales Dashboard System
+
+## Overview
+
+This is a vendor sales tracking application built with a modern full-stack architecture. The system allows tracking of daily phone sales and permanent TV sales for multiple vendors, with features for vendor management, sales recording, and dashboard analytics.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React 18 with TypeScript
+- **Routing**: Wouter for client-side routing
+- **State Management**: TanStack Query for server state management
+- **UI Framework**: Radix UI components with Tailwind CSS styling
+- **Component Library**: shadcn/ui component system with "new-york" style
+- **Build Tool**: Vite for development and bundling
+
+### Backend Architecture
+- **Runtime**: Node.js with Express.js server
+- **Language**: TypeScript with ES modules
+- **API Pattern**: RESTful API design
+- **Database Integration**: Drizzle ORM with PostgreSQL
+- **Session Management**: PostgreSQL session store with connect-pg-simple
+
+### Data Storage
+- **Database**: PostgreSQL (via Neon Database serverless)
+- **ORM**: Drizzle ORM for type-safe database operations
+- **Schema Management**: Centralized schema definitions in shared directory
+- **Migrations**: Drizzle Kit for database migrations
+
+## Key Components
+
+### Database Schema
+- **vendors**: Stores vendor information (number, name)
+- **daily_sales**: Tracks daily sales totals per vendor
+- **tv_sales_history**: Permanent record of TV sales transactions
+- **phone_sales_history**: Daily phone sales transactions
+
+### API Endpoints
+- `GET/POST /api/vendors` - Vendor management
+- `DELETE /api/vendors/:id` - Vendor deletion
+- `POST /api/day-start` - Initialize daily sales with differences
+- `POST /api/phone-sales` - Record phone sales
+- `POST /api/tv-sales` - Record TV sales
+- `GET /api/dashboard/:date` - Dashboard data aggregation
+
+### Frontend Features
+- Responsive dashboard with vendor cards
+- Real-time sales tracking (phone and TV)
+- Vendor management (add/delete)
+- Day start initialization with difference tracking
+- Toast notifications for user feedback
+
+## Data Flow
+
+1. **Vendor Management**: Create vendors with unique numbers and names
+2. **Day Initialization**: Set starting differences for each vendor
+3. **Sales Recording**: Track phone sales (daily reset) and TV sales (permanent accumulation)
+4. **Dashboard Display**: Aggregate and display current day totals and vendor statistics
+
+## External Dependencies
+
+### Database
+- **Neon Database**: Serverless PostgreSQL hosting
+- **Connection**: Via `@neondatabase/serverless` driver
+
+### UI/UX
+- **Radix UI**: Accessible component primitives
+- **Tailwind CSS**: Utility-first styling framework
+- **Lucide Icons**: Consistent iconography
+
+### Development Tools
+- **Replit Integration**: Development environment optimizations
+- **TypeScript**: Type safety across frontend and backend
+- **ESBuild**: Production bundling for server code
+
+## Deployment Strategy
+
+### Development
+- Vite dev server for frontend with HMR
+- tsx for TypeScript execution in development
+- Express server with middleware for API and static serving
+
+### Production
+- Frontend: Vite build to `dist/public`
+- Backend: ESBuild bundle to `dist/index.js`
+- Single process serving both API and static files
+- Database migrations via `drizzle-kit push`
+
+### Environment Requirements
+- `DATABASE_URL`: PostgreSQL connection string (required)
+- `NODE_ENV`: Environment detection for development features
+
+The application uses a shared TypeScript configuration and path aliases for clean imports across the monorepo structure, with careful separation of client, server, and shared code.

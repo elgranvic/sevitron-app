@@ -1,0 +1,98 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: hsl(0, 0%, 100%);
+  --foreground: hsl(20, 14.3%, 4.1%);
+  --muted: hsl(60, 4.8%, 95.9%);
+  --muted-foreground: hsl(25, 5.3%, 44.7%);
+  --popover: hsl(0, 0%, 100%);
+  --popover-foreground: hsl(20, 14.3%, 4.1%);
+  --card: hsl(0, 0%, 100%);
+  --card-foreground: hsl(20, 14.3%, 4.1%);
+  --border: hsl(20, 5.9%, 90%);
+  --input: hsl(20, 5.9%, 90%);
+  --primary: hsl(207, 90%, 54%);
+  --primary-foreground: hsl(211, 100%, 99%);
+  --secondary: hsl(60, 4.8%, 95.9%);
+  --secondary-foreground: hsl(24, 9.8%, 10%);
+  --accent: hsl(60, 4.8%, 95.9%);
+  --accent-foreground: hsl(24, 9.8%, 10%);
+  --destructive: hsl(0, 84.2%, 60.2%);
+  --destructive-foreground: hsl(60, 9.1%, 97.8%);
+  --ring: hsl(20, 14.3%, 4.1%);
+  --radius: 0.5rem;
+  
+  /* Custom colors for telefonia (green) and television (red) */
+  --telefonia-50: hsl(138, 76%, 97%);
+  --telefonia-100: hsl(141, 84%, 93%);
+  --telefonia-500: hsl(142, 71%, 45%);
+  --telefonia-600: hsl(142, 76%, 36%);
+  --telefonia-700: hsl(142, 72%, 29%);
+  
+  --television-50: hsl(0, 86%, 97%);
+  --television-100: hsl(0, 93%, 94%);
+  --television-500: hsl(0, 84%, 60%);
+  --television-600: hsl(0, 72%, 51%);
+  --television-700: hsl(0, 74%, 42%);
+}
+
+.dark {
+  --background: hsl(240, 10%, 3.9%);
+  --foreground: hsl(0, 0%, 98%);
+  --muted: hsl(240, 3.7%, 15.9%);
+  --muted-foreground: hsl(240, 5%, 64.9%);
+  --popover: hsl(240, 10%, 3.9%);
+  --popover-foreground: hsl(0, 0%, 98%);
+  --card: hsl(240, 10%, 3.9%);
+  --card-foreground: hsl(0, 0%, 98%);
+  --border: hsl(240, 3.7%, 15.9%);
+  --input: hsl(240, 3.7%, 15.9%);
+  --primary: hsl(207, 90%, 54%);
+  --primary-foreground: hsl(211, 100%, 99%);
+  --secondary: hsl(240, 3.7%, 15.9%);
+  --secondary-foreground: hsl(0, 0%, 98%);
+  --accent: hsl(240, 3.7%, 15.9%);
+  --accent-foreground: hsl(0, 0%, 98%);
+  --destructive: hsl(0, 62.8%, 30.6%);
+  --destructive-foreground: hsl(0, 0%, 98%);
+  --ring: hsl(240, 4.9%, 83.9%);
+  --radius: 0.5rem;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+  }
+}
+
+@layer utilities {
+  .bg-telefonia-50 { background-color: var(--telefonia-50); }
+  .bg-telefonia-100 { background-color: var(--telefonia-100); }
+  .bg-telefonia-500 { background-color: var(--telefonia-500); }
+  .bg-telefonia-600 { background-color: var(--telefonia-600); }
+  .bg-telefonia-700 { background-color: var(--telefonia-700); }
+  
+  .text-telefonia-600 { color: var(--telefonia-600); }
+  .text-telefonia-800 { color: var(--telefonia-700); }
+  
+  .hover\:bg-telefonia-50:hover { background-color: var(--telefonia-50); }
+  .hover\:bg-telefonia-700:hover { background-color: var(--telefonia-700); }
+  
+  .bg-television-50 { background-color: var(--television-50); }
+  .bg-television-100 { background-color: var(--television-100); }
+  .bg-television-500 { background-color: var(--television-500); }
+  .bg-television-600 { background-color: var(--television-600); }
+  .bg-television-700 { background-color: var(--television-700); }
+  
+  .text-television-600 { color: var(--television-600); }
+  .text-television-800 { color: var(--television-700); }
+  
+  .hover\:bg-television-50:hover { background-color: var(--television-50); }
+  .hover\:bg-television-700:hover { background-color: var(--television-700); }
+}
