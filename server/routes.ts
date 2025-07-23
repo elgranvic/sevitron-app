@@ -17,7 +17,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/vendors", async (req, res) => {
     try {
-      const vendor = insertVendorSchema.parse(req.body);
+      const vendor = insertVendorSchema.parse({
+        ...req.body,
+        name: req.body.name.toUpperCase(),
+        number: req.body.number
+      });
       const existing = await storage.getVendorByNumber(vendor.number);
       if (existing) {
         return res.status(400).json({ message: "Vendor number already exists" });

@@ -53,9 +53,9 @@ export class DatabaseStorage implements IStorage {
       if (existingVendors.length === 0) {
         // Initialize with default vendors
         await db.insert(vendors).values([
-          { number: "12345", name: "Eva García" },
-          { number: "58153990", name: "Raquel Navalón" },
-          { number: "67890", name: "Camilo Ruiz" }
+          { number: "12345", name: "EVA GARCÍA" },
+          { number: "58153990", name: "RAQUEL NAVALÓN" },
+          { number: "67890", name: "CAMILO RUIZ" }
         ]);
       }
     } catch (error) {

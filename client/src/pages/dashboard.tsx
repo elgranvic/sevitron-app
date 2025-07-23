@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { ChevronDown, Phone, Tv, Play, Plus, Edit, Trash2, BarChart3, TrendingUp } from "lucide-react";
 import type { Vendor } from "@shared/schema";
@@ -24,8 +25,10 @@ export default function Dashboard() {
   const { toast } = useToast();
   const today = new Date().toISOString().split('T')[0];
   const [showAddVendor, setShowAddVendor] = useState(false);
+  const [showDayStart, setShowDayStart] = useState(false);
   const [newVendor, setNewVendor] = useState({ number: "", name: "" });
   const [saleAmount, setSaleAmount] = useState("");
+  const [dayStartDifferences, setDayStartDifferences] = useState<{[key: number]: string}>({});
 
   // Fetch vendors
   const { data: vendors = [] } = useQuery<Vendor[]>({
@@ -72,16 +75,17 @@ export default function Dashboard() {
 
   // Day start mutation
   const dayStartMutation = useMutation({
-    mutationFn: async () => {
-      const differences = dashboardData.map(data => ({
-        vendorId: data.vendor.id,
-        amount: "0"
-      }));
+    mutationFn: async (differences: { vendorId: number; amount: string }[]) => {
       await apiRequest("POST", "/api/day-start", { date: today, differences });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/dashboard"] });
+      setShowDayStart(false);
+      setDayStartDifferences({});
       toast({ title: "Día iniciado exitosamente" });
+    },
+    onError: () => {
+      toast({ title: "Error al iniciar el día", variant: "destructive" });
     },
   });
 
@@ -114,6 +118,29 @@ export default function Dashboard() {
     if (newVendor.number && newVendor.name) {
       addVendorMutation.mutate(newVendor);
     }
+  };
+
+  const handleDayStart = (e: React.FormEvent) => {
+    e.preventDefault();
+    const differences = Object.entries(dayStartDifferences)
+      .filter(([_, amount]) => amount !== "")
+      .map(([vendorId, amount]) => ({
+        vendorId: parseInt(vendorId),
+        amount: amount
+      }));
+    
+    if (differences.length > 0) {
+      dayStartMutation.mutate(differences);
+    } else {
+      toast({ title: "Debe ingresar al menos una diferencia", variant: "destructive" });
+    }
+  };
+
+  const handleDifferenceChange = (vendorId: number, value: string) => {
+    setDayStartDifferences(prev => ({
+      ...prev,
+      [vendorId]: value
+    }));
   };
 
   const handleSale = (vendorId: number, type: 'phone' | 'tv') => {
@@ -170,14 +197,54 @@ export default function Dashboard() {
           </div>
           <CardContent className="p-6">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <Button
-                onClick={() => dayStartMutation.mutate()}
-                disabled={dayStartMutation.isPending}
-                className="flex items-center justify-center px-4 py-3 bg-blue-600 hover:bg-blue-700"
-              >
-                <Play className="w-4 h-4 mr-2" />
-                Arranque de Día
-              </Button>
+              <Dialog open={showDayStart} onOpenChange={setShowDayStart}>
+                <DialogTrigger asChild>
+                  <Button className="flex items-center justify-center px-4 py-3 bg-blue-600 hover:bg-blue-700">
+                    <Play className="w-4 h-4 mr-2" />
+                    Arranque de Día
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-md">
+                  <DialogHeader>
+                    <DialogTitle>Arranque de Día - Diferencias</DialogTitle>
+                  </DialogHeader>
+                  <form onSubmit={handleDayStart} className="space-y-4">
+                    <div className="space-y-3">
+                      <p className="text-sm text-gray-600">
+                        Ingrese las diferencias del día anterior para cada vendedor (normalmente valores negativos):
+                      </p>
+                      {vendors.map((vendor) => (
+                        <div key={vendor.id} className="space-y-2">
+                          <Label htmlFor={`difference-${vendor.id}`}>
+                            {vendor.name} ({vendor.number})
+                          </Label>
+                          <Input
+                            id={`difference-${vendor.id}`}
+                            type="number"
+                            step="0.01"
+                            value={dayStartDifferences[vendor.id] || ""}
+                            onChange={(e) => handleDifferenceChange(vendor.id, e.target.value)}
+                            placeholder="Ej: -150.00"
+                            className="text-right"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                    <div className="flex justify-end space-x-3 pt-4">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setShowDayStart(false)}
+                      >
+                        Cancelar
+                      </Button>
+                      <Button type="submit" disabled={dayStartMutation.isPending}>
+                        Iniciar Día
+                      </Button>
+                    </div>
+                  </form>
+                </DialogContent>
+              </Dialog>
 
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
