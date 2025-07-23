@@ -19,6 +19,7 @@ interface DashboardData {
   phoneToday: string;
   tvTotal: string;
   startingDifference: string;
+  totalGreen?: string;
 }
 
 export default function Dashboard() {
@@ -269,10 +270,17 @@ export default function Dashboard() {
 
   // Sort vendors by accumulated phone sales (green history) - lowest to highest
   const sortedDashboardData = [...dashboardData].sort((a, b) => {
-    const aPhoneTotal = parseFloat(a.phoneToday || "0") + parseFloat(a.startingDifference || "0");
-    const bPhoneTotal = parseFloat(b.phoneToday || "0") + parseFloat(b.startingDifference || "0");
+    const aPhoneTotal = parseFloat(a.totalGreen || a.phoneToday || "0") + parseFloat(a.startingDifference || "0");
+    const bPhoneTotal = parseFloat(b.totalGreen || b.phoneToday || "0") + parseFloat(b.startingDifference || "0");
     return aPhoneTotal - bPhoneTotal;
   });
+
+  // Find vendor with lowest TV sales for highlighting
+  const lowestTvVendor = dashboardData.reduce((prev, current) => {
+    const prevTv = parseFloat(prev.tvTotal || "0");
+    const currentTv = parseFloat(current.tvTotal || "0");
+    return currentTv < prevTv ? current : prev;
+  }, dashboardData[0]);
 
   // Calculate totals
   const totalPhoneToday = dashboardData.reduce((sum, data) => sum + parseFloat(data.phoneToday || "0"), 0);
@@ -281,7 +289,7 @@ export default function Dashboard() {
 
   // Calculate max value for chart scaling including starting differences - use sorted data
   const chartData = sortedDashboardData.map(data => {
-    const phoneToday = parseFloat(data.phoneToday || "0");
+    const phoneToday = parseFloat(data.totalGreen || data.phoneToday || "0");
     const startingDiff = parseFloat(data.startingDifference || "0");
     return phoneToday + startingDiff;
   });
@@ -640,13 +648,20 @@ export default function Dashboard() {
                     </TableCell>
                     <TableCell>
                       <Badge className="bg-telefonia-100 text-telefonia-800">
-                        €{(parseFloat(data.phoneToday || "0") + parseFloat(data.startingDifference || "0")).toLocaleString('es-ES', { minimumFractionDigits: 2 })}
+                        €{(parseFloat(data.totalGreen || data.phoneToday || "0") + parseFloat(data.startingDifference || "0")).toLocaleString('es-ES', { minimumFractionDigits: 2 })}
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      <Badge className="bg-television-100 text-television-800">
-                        €{parseFloat(data.tvTotal || "0").toLocaleString('es-ES', { minimumFractionDigits: 2 })}
-                      </Badge>
+                      <div className="flex items-center space-x-2">
+                        <Badge className="bg-television-100 text-television-800">
+                          €{parseFloat(data.tvTotal || "0").toLocaleString('es-ES', { minimumFractionDigits: 2 })}
+                        </Badge>
+                        {lowestTvVendor && data.vendor.id === lowestTvVendor.vendor.id && (
+                          <Badge variant="outline" className="bg-yellow-50 text-yellow-700 border-yellow-300 text-xs">
+                            ⭐ PRÓXIMO
+                          </Badge>
+                        )}
+                      </div>
                     </TableCell>
                     <TableCell>
                       <div className="flex space-x-2">

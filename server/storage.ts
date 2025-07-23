@@ -35,6 +35,7 @@ export interface IStorage {
   // Phone sales (daily)
   addPhoneSale(sale: InsertPhoneSales): Promise<PhoneSalesHistory>;
   getPhoneSalesForDate(date: string): Promise<PhoneSalesHistory[]>;
+  getPhoneSalesForVendorToday(vendorId: number, date: string): Promise<PhoneSalesHistory[]>;
 
   // TV sales (permanent)
   addTvSale(sale: InsertTvSales): Promise<TvSalesHistory>;
@@ -177,6 +178,11 @@ export class DatabaseStorage implements IStorage {
 
   async getPhoneSalesForDate(date: string): Promise<PhoneSalesHistory[]> {
     return await db.select().from(phoneSalesHistory).where(eq(phoneSalesHistory.date, date));
+  }
+
+  async getPhoneSalesForVendorToday(vendorId: number, date: string): Promise<PhoneSalesHistory[]> {
+    return await db.select().from(phoneSalesHistory)
+      .where(and(eq(phoneSalesHistory.vendorId, vendorId), eq(phoneSalesHistory.date, date)));
   }
 
   async addTvSale(sale: InsertTvSales): Promise<TvSalesHistory> {

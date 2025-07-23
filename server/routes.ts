@@ -139,12 +139,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const dashboardData = await Promise.all(vendors.map(async (vendor) => {
         const todaySales = dailySales.find(ds => ds.vendorId === vendor.id);
         const tvTotal = await storage.getTvSalesTotal(vendor.id);
+        const phoneSalesToday = await storage.getPhoneSalesForVendorToday(vendor.id, date);
+        const phoneOnlyToday = phoneSalesToday.reduce((sum: number, sale: any) => sum + parseFloat(sale.amount), 0);
         
         return {
           vendor,
-          phoneToday: todaySales?.phoneAmount || "0",
+          phoneToday: phoneOnlyToday.toString(),
           tvTotal: tvTotal,
           startingDifference: todaySales?.startingDifference || "0",
+          totalGreen: todaySales?.phoneAmount || "0", // Total green including TV sales
         };
       }));
       
