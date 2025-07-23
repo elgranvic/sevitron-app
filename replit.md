@@ -104,17 +104,23 @@ The application uses a shared TypeScript configuration and path aliases for clea
 
 ## Recent Changes (July 2025)
 
-### Security & Editing Features
-✓ Fixed edit amounts functionality - now correctly updates both phone and TV totals
-✓ Removed security hint for password protection (password: current day + 1)
-✓ Enhanced error messages with Spanish translations
+### Beta Funcional - Version Stable (July 23, 2025)
+✓ **Separación de lógica de ventas**: Distingue entre ventas reales de teléfono y totales verdes para ordenamiento
+✓ **Indicador "⭐ PRÓXIMO"**: Marca automáticamente al vendedor con menor total de TV para asignación prioritaria
+✓ **Interfaz limpia**: Eliminados gráficos y estadísticas del pie que no funcionaban correctamente
+✓ **Ordenamiento correcto**: Vendedores ordenados de menor a mayor por total verde (incluye TV para ordenamiento)
+✓ **Visualización clara**: Columna "Telefonía Hoy" muestra solo ventas reales de teléfono, no ventas de TV
 
-### Chart & Visualization Improvements  
-✓ Fixed column chart display - now shows both positive and negative values
-✓ Improved chart scaling and zero-line positioning
-✓ Added proper vendor sorting by total performance (lowest to highest)
+### Funcionalidades Core Implementadas
+✓ Gestión completa de vendedores (agregar/eliminar)
+✓ Inicialización diaria con diferencias de arranque
+✓ Registro de ventas separado (teléfono y TV)
+✓ Edición segura con contraseña (día actual + 1)
+✓ Bonus automático 18% para Raquel Navalón (58153990)
+✓ Persistencia en base de datos PostgreSQL
 
-### Database Operations
-✓ Corrected vendor amount updates to properly clear and replace historical data
-✓ Enhanced data integrity for TV sales total calculations
-✓ Improved transaction handling for complex data updates
+### Arquitectura de Datos
+✓ **TV Sales**: Acumulativas, cuentan hacia total verde para ordenamiento
+✓ **Phone Sales**: Diarias, se reinician cada día
+✓ **Starting Differences**: Valores iniciales negativos para balance diario
+✓ **Vendor Sorting**: Por total verde ascendente (menor a mayor rendimiento)
