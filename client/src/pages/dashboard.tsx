@@ -282,20 +282,10 @@ export default function Dashboard() {
     return currentTv < prevTv ? current : prev;
   }, dashboardData[0]);
 
-  // Calculate totals
+  // Calculate total balance for header display
   const totalPhoneToday = dashboardData.reduce((sum, data) => sum + parseFloat(data.phoneToday || "0"), 0);
   const totalTvYear = dashboardData.reduce((sum, data) => sum + parseFloat(data.tvTotal || "0"), 0);
   const totalBalance = totalPhoneToday + totalTvYear;
-
-  // Calculate max value for chart scaling including starting differences - use sorted data
-  const chartData = sortedDashboardData.map(data => {
-    const phoneToday = parseFloat(data.totalGreen || data.phoneToday || "0");
-    const startingDiff = parseFloat(data.startingDifference || "0");
-    return phoneToday + startingDiff;
-  });
-  const maxValue = Math.max(...chartData, 0);
-  const minValue = Math.min(...chartData, 0);
-  const chartScale = Math.max(Math.abs(maxValue), Math.abs(minValue)) * 1.1 || 100;
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -699,124 +689,10 @@ export default function Dashboard() {
           </div>
         </Card>
 
-        {/* Sales Chart */}
-        <Card className="mb-6">
-          <div className="px-6 py-4 border-b border-gray-200">
-            <h2 className="text-lg font-medium text-gray-900">Ventas del Día - Visualización</h2>
-          </div>
-          <CardContent className="p-6">
-            <div className="relative h-80">
-              {/* Y-axis labels */}
-              <div className="absolute left-0 top-0 h-full flex flex-col justify-between text-xs text-gray-500 pr-4">
-                <span>€{Math.round(chartScale).toLocaleString()}</span>
-                <span>€{Math.round(chartScale * 0.8).toLocaleString()}</span>
-                <span>€{Math.round(chartScale * 0.6).toLocaleString()}</span>
-                <span>€{Math.round(chartScale * 0.4).toLocaleString()}</span>
-                <span>€{Math.round(chartScale * 0.2).toLocaleString()}</span>
-                <span>€0</span>
-              </div>
 
-              {/* Chart area */}
-              <div className="ml-16 h-full border-l border-b border-gray-200 relative">
-                {/* Grid lines */}
-                <div className="absolute inset-0 flex flex-col justify-between">
-                  {[...Array(6)].map((_, i) => (
-                    <div key={i} className="border-t border-gray-100" />
-                  ))}
-                </div>
-
-                {/* Bars */}
-                <div className="absolute bottom-0 inset-x-0 flex items-end justify-around h-full px-4">
-                  {/* Zero line for negative values */}
-                  <div 
-                    className="absolute left-0 right-0 border-t-2 border-gray-400"
-                    style={{ 
-                      bottom: `${Math.abs(minValue) / (maxValue - minValue) * 100}%` 
-                    }}
-                  />
-                  
-                  {sortedDashboardData.map((data) => {
-                    const phoneAmount = parseFloat(data.phoneToday || "0");
-                    const startingDiff = parseFloat(data.startingDifference || "0");
-                    const totalAmount = phoneAmount + startingDiff;
-                    
-                    const isNegative = totalAmount < 0;
-                    const heightPercent = Math.abs(totalAmount) / (maxValue - minValue) * 100;
-                    const zeroLinePercent = Math.abs(minValue) / (maxValue - minValue) * 100;
-                    
-                    return (
-                      <div key={data.vendor.id} className="flex flex-col items-center space-y-2 relative">
-                        {totalAmount !== 0 && (
-                          <div
-                            className={`w-12 transition-all duration-300 ${
-                              isNegative 
-                                ? 'bg-red-500 hover:bg-red-600' 
-                                : 'bg-telefonia-500 hover:bg-telefonia-600'
-                            }`}
-                            style={{ 
-                              height: `${heightPercent}%`,
-                              position: 'absolute',
-                              bottom: isNegative ? `${zeroLinePercent - heightPercent}%` : `${zeroLinePercent}%`
-                            }}
-                            title={`Total: €${totalAmount.toLocaleString('es-ES', { minimumFractionDigits: 2 })} (Hoy: €${phoneAmount.toLocaleString('es-ES', { minimumFractionDigits: 2 })}, Diferencia: €${startingDiff.toLocaleString('es-ES', { minimumFractionDigits: 2 })})`}
-                          />
-                        )}
-                        <span className="text-xs text-gray-600 font-medium" style={{ position: 'absolute', bottom: '-25px', whiteSpace: 'nowrap' }}>
-                          {data.vendor.name.split(' ')[0]}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Chart labels */}
-              <div className="mt-6 flex justify-around text-xs text-gray-600">
-                {sortedDashboardData.map((data) => (
-                  <div key={data.vendor.id} className="text-center">
-                    <div className="font-medium">{data.vendor.name.split(' ')[0]}</div>
-                    <div className="text-gray-500">
-                      €{(parseFloat(data.phoneToday || "0") + parseFloat(data.startingDifference || "0")).toLocaleString('es-ES', { minimumFractionDigits: 2 })}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </CardContent>
-        </Card>
       </div>
 
-      {/* Summary Card at bottom */}
-      <Card className="max-w-7xl mx-auto mb-6">
-        <CardContent className="p-6">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-center">
-            <div>
-              <div className="text-2xl font-bold text-telefonia-600">
-                €{totalPhoneToday.toLocaleString('es-ES', { minimumFractionDigits: 2 })}
-              </div>
-              <div className="text-sm text-gray-600">Telefonía Hoy</div>
-            </div>
-            <div>
-              <div className="text-2xl font-bold text-television-600">
-                €{totalTvYear.toLocaleString('es-ES', { minimumFractionDigits: 2 })}
-              </div>
-              <div className="text-sm text-gray-600">Televisión Total</div>
-            </div>
-            <div>
-              <div className="text-2xl font-bold text-blue-600">
-                €{totalBalance.toLocaleString('es-ES', { minimumFractionDigits: 2 })}
-              </div>
-              <div className="text-sm text-gray-600">Balance Total</div>
-            </div>
-            <div>
-              <div className="text-2xl font-bold text-purple-600">
-                {sortedDashboardData.length}
-              </div>
-              <div className="text-sm text-gray-600">Vendedores Activos</div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+
     </div>
   );
 }
