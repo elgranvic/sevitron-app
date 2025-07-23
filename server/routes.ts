@@ -154,6 +154,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Clear day data route
+  app.delete("/api/day/:date", async (req, res) => {
+    try {
+      const date = req.params.date;
+      await storage.clearDayData(date);
+      res.json({ message: "Day data cleared successfully" });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to clear day data" });
+    }
+  });
+
+  // Update vendor amounts with password protection
+  app.put("/api/vendor-amounts/:id", async (req, res) => {
+    try {
+      const { password, phoneAmount, tvAmount } = req.body;
+      const vendorId = parseInt(req.params.id);
+      
+      // Generate password: today's date + 1
+      const today = new Date();
+      const expectedPassword = (today.getDate() + 1).toString();
+      
+      if (password !== expectedPassword) {
+        return res.status(401).json({ message: "Contraseña incorrecta" });
+      }
+      
+      await storage.updateVendorAmounts(vendorId, phoneAmount, tvAmount);
+      res.json({ message: "Amounts updated successfully" });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update amounts" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

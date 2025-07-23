@@ -29,6 +29,8 @@ export interface IStorage {
   getDailySalesByVendor(vendorId: number, date: string): Promise<DailySales | undefined>;
   createOrUpdateDailySales(sales: InsertDailySales): Promise<DailySales>;
   initializeDayStart(date: string, differences: { vendorId: number; amount: string }[]): Promise<void>;
+  clearDayData(date: string): Promise<void>;
+  updateVendorAmounts(vendorId: number, phoneAmount: string, tvAmount: string): Promise<void>;
 
   // Phone sales (daily)
   addPhoneSale(sale: InsertPhoneSales): Promise<PhoneSalesHistory>;
@@ -183,16 +185,18 @@ export class DatabaseStorage implements IStorage {
       .values(sale)
       .returning();
 
-    // Update daily sales for today
+    // Update daily sales for today - TV sales also count towards phone (green) sales
     const today = new Date().toISOString().split('T')[0];
     const dailySale = await this.getDailySalesByVendor(sale.vendorId, today);
     const currentTvAmount = dailySale?.tvAmount || "0";
+    const currentPhoneAmount = dailySale?.phoneAmount || "0";
     const newTvAmount = (parseFloat(currentTvAmount) + parseFloat(sale.amount)).toString();
+    const newPhoneAmount = (parseFloat(currentPhoneAmount) + parseFloat(sale.amount)).toString();
     
     await this.createOrUpdateDailySales({
       vendorId: sale.vendorId,
       date: today,
-      phoneAmount: dailySale?.phoneAmount || "0",
+      phoneAmount: newPhoneAmount, // TV sales also add to phone amount
       tvAmount: newTvAmount,
       startingDifference: dailySale?.startingDifference || "0",
     });
@@ -208,6 +212,26 @@ export class DatabaseStorage implements IStorage {
 
   async getAllTvSales(): Promise<TvSalesHistory[]> {
     return await db.select().from(tvSalesHistory);
+  }
+
+  async clearDayData(date: string): Promise<void> {
+    // Clear daily sales for the date
+    await db.delete(dailySales).where(eq(dailySales.date, date));
+    // Clear phone sales history for the date
+    await db.delete(phoneSalesHistory).where(eq(phoneSalesHistory.date, date));
+  }
+
+  async updateVendorAmounts(vendorId: number, phoneAmount: string, tvAmount: string): Promise<void> {
+    const today = new Date().toISOString().split('T')[0];
+    const dailySale = await this.getDailySalesByVendor(vendorId, today);
+    
+    await this.createOrUpdateDailySales({
+      vendorId: vendorId,
+      date: today,
+      phoneAmount: phoneAmount,
+      tvAmount: tvAmount,
+      startingDifference: dailySale?.startingDifference || "0",
+    });
   }
 }
 

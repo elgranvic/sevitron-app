@@ -27,10 +27,15 @@ export default function Dashboard() {
   const [showAddVendor, setShowAddVendor] = useState(false);
   const [showDayStart, setShowDayStart] = useState(false);
   const [showEditVendor, setShowEditVendor] = useState(false);
+  const [showEditAmounts, setShowEditAmounts] = useState(false);
   const [editingVendor, setEditingVendor] = useState<Vendor | null>(null);
+  const [editingAmountsVendor, setEditingAmountsVendor] = useState<DashboardData | null>(null);
   const [newVendor, setNewVendor] = useState({ number: "", name: "" });
   const [saleAmount, setSaleAmount] = useState("");
   const [dayStartDifferences, setDayStartDifferences] = useState<{[key: number]: string}>({});
+  const [editPassword, setEditPassword] = useState("");
+  const [editPhoneAmount, setEditPhoneAmount] = useState("");
+  const [editTvAmount, setEditTvAmount] = useState("");
 
   // Fetch vendors
   const { data: vendors = [] } = useQuery<Vendor[]>({
@@ -116,6 +121,7 @@ export default function Dashboard() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/dashboard"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/vendors"] });
       setSaleAmount("");
       toast({ title: "Venta de telefonía registrada" });
     },
@@ -128,8 +134,55 @@ export default function Dashboard() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/dashboard"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/vendors"] });
       setSaleAmount("");
       toast({ title: "Venta de televisión registrada" });
+    },
+  });
+
+  // Clear day mutation
+  const clearDayMutation = useMutation({
+    mutationFn: async (date: string) => {
+      await apiRequest("DELETE", `/api/day/${date}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/dashboard"] });
+      setShowDayStart(false);
+      toast({ title: "Día borrado exitosamente" });
+    },
+    onError: () => {
+      toast({ title: "Error al borrar el día", variant: "destructive" });
+    },
+  });
+
+  // Edit amounts mutation
+  const editAmountsMutation = useMutation({
+    mutationFn: async ({ vendorId, password, phoneAmount, tvAmount }: { 
+      vendorId: number; 
+      password: string; 
+      phoneAmount: string; 
+      tvAmount: string; 
+    }) => {
+      await apiRequest("PUT", `/api/vendor-amounts/${vendorId}`, { 
+        password, 
+        phoneAmount, 
+        tvAmount 
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/dashboard"] });
+      setShowEditAmounts(false);
+      setEditingAmountsVendor(null);
+      setEditPassword("");
+      setEditPhoneAmount("");
+      setEditTvAmount("");
+      toast({ title: "Importes actualizados exitosamente" });
+    },
+    onError: (error: any) => {
+      toast({ 
+        title: error.message || "Error al actualizar importes", 
+        variant: "destructive" 
+      });
     },
   });
 
@@ -161,12 +214,37 @@ export default function Dashboard() {
     setShowEditVendor(true);
   };
 
+  const handleEditAmounts = (vendorData: DashboardData) => {
+    setEditingAmountsVendor(vendorData);
+    setEditPhoneAmount(vendorData.phoneToday);
+    setEditTvAmount(vendorData.tvTotal);
+    setShowEditAmounts(true);
+  };
+
+  const handleClearDay = () => {
+    if (confirm("¿Está seguro de que desea borrar todos los datos del día? Esta acción no se puede deshacer.")) {
+      clearDayMutation.mutate(today);
+    }
+  };
+
   const handleEditVendorSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (editingVendor) {
       editVendorMutation.mutate({
         id: editingVendor.id,
         vendor: { number: editingVendor.number, name: editingVendor.name }
+      });
+    }
+  };
+
+  const handleEditAmountsSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (editingAmountsVendor && editPassword && editPhoneAmount && editTvAmount) {
+      editAmountsMutation.mutate({
+        vendorId: editingAmountsVendor.vendor.id,
+        password: editPassword,
+        phoneAmount: editPhoneAmount,
+        tvAmount: editTvAmount,
       });
     }
   };
@@ -264,34 +342,50 @@ export default function Dashboard() {
                       <p className="text-sm text-gray-600">
                         Ingrese las diferencias del día anterior para cada vendedor (normalmente valores negativos):
                       </p>
-                      {vendors.map((vendor) => (
-                        <div key={vendor.id} className="space-y-2">
-                          <Label htmlFor={`difference-${vendor.id}`}>
-                            {vendor.name} ({vendor.number})
-                          </Label>
-                          <Input
-                            id={`difference-${vendor.id}`}
-                            type="number"
-                            step="0.01"
-                            value={dayStartDifferences[vendor.id] || ""}
-                            onChange={(e) => handleDifferenceChange(vendor.id, e.target.value)}
-                            placeholder="Ej: -150.00"
-                            className="text-right"
-                          />
-                        </div>
-                      ))}
+                      {sortedDashboardData.map((data) => {
+                        const currentTotal = parseFloat(data.phoneToday || "0") + parseFloat(data.startingDifference || "0");
+                        return (
+                          <div key={data.vendor.id} className="space-y-2">
+                            <Label htmlFor={`difference-${data.vendor.id}`} className="flex justify-between items-center">
+                              <span>{data.vendor.name} ({data.vendor.number})</span>
+                              <span className={`text-sm ${currentTotal < 0 ? 'text-red-600' : 'text-green-600'}`}>
+                                Actual: €{currentTotal.toLocaleString('es-ES', { minimumFractionDigits: 2 })}
+                              </span>
+                            </Label>
+                            <Input
+                              id={`difference-${data.vendor.id}`}
+                              type="number"
+                              step="0.01"
+                              value={dayStartDifferences[data.vendor.id] || ""}
+                              onChange={(e) => handleDifferenceChange(data.vendor.id, e.target.value)}
+                              placeholder="Ej: -150.00"
+                              className="text-right"
+                            />
+                          </div>
+                        );
+                      })}
                     </div>
-                    <div className="flex justify-end space-x-3 pt-4">
+                    <div className="flex justify-between items-center pt-4">
                       <Button
                         type="button"
-                        variant="outline"
-                        onClick={() => setShowDayStart(false)}
+                        variant="destructive"
+                        onClick={handleClearDay}
+                        disabled={clearDayMutation.isPending}
                       >
-                        Cancelar
+                        Borrar Día
                       </Button>
-                      <Button type="submit" disabled={dayStartMutation.isPending}>
-                        Iniciar Día
-                      </Button>
+                      <div className="flex space-x-3">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => setShowDayStart(false)}
+                        >
+                          Cancelar
+                        </Button>
+                        <Button type="submit" disabled={dayStartMutation.isPending}>
+                          Iniciar Día
+                        </Button>
+                      </div>
                     </div>
                   </form>
                 </DialogContent>
@@ -450,6 +544,79 @@ export default function Dashboard() {
               )}
             </DialogContent>
           </Dialog>
+
+          {/* Edit Amounts Dialog */}
+          <Dialog open={showEditAmounts} onOpenChange={setShowEditAmounts}>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Editar Importes</DialogTitle>
+                <DialogDescription>
+                  Modifique los importes del vendedor. Se requiere clave de seguridad.
+                </DialogDescription>
+              </DialogHeader>
+              {editingAmountsVendor && (
+                <form onSubmit={handleEditAmountsSubmit} className="space-y-4">
+                  <div className="text-sm text-gray-600 mb-4">
+                    Vendedor: <strong>{editingAmountsVendor.vendor.name}</strong>
+                  </div>
+                  <div>
+                    <Label htmlFor="edit-phone-amount">Importe Telefonía (Verde)</Label>
+                    <Input
+                      id="edit-phone-amount"
+                      type="number"
+                      step="0.01"
+                      value={editPhoneAmount}
+                      onChange={(e) => setEditPhoneAmount(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="edit-tv-amount">Importe Televisión (Rojo)</Label>
+                    <Input
+                      id="edit-tv-amount"
+                      type="number"
+                      step="0.01"
+                      value={editTvAmount}
+                      onChange={(e) => setEditTvAmount(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="edit-password">Clave de Seguridad</Label>
+                    <Input
+                      id="edit-password"
+                      type="password"
+                      value={editPassword}
+                      onChange={(e) => setEditPassword(e.target.value)}
+                      placeholder="Ingrese la clave"
+                      required
+                    />
+                    <div className="text-xs text-gray-500 mt-1">
+                      La clave es el día de hoy + 1
+                    </div>
+                  </div>
+                  <div className="flex justify-end space-x-3 pt-4">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => {
+                        setShowEditAmounts(false);
+                        setEditingAmountsVendor(null);
+                        setEditPassword("");
+                        setEditPhoneAmount("");
+                        setEditTvAmount("");
+                      }}
+                    >
+                      Cancelar
+                    </Button>
+                    <Button type="submit" disabled={editAmountsMutation.isPending}>
+                      Actualizar Importes
+                    </Button>
+                  </div>
+                </form>
+              )}
+            </DialogContent>
+          </Dialog>
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
@@ -489,14 +656,24 @@ export default function Dashboard() {
                           size="sm" 
                           variant="ghost"
                           onClick={() => handleEditVendor(data.vendor)}
+                          title="Editar Vendedor"
                         >
                           <Edit className="w-4 h-4" />
+                        </Button>
+                        <Button 
+                          size="sm" 
+                          variant="ghost"
+                          onClick={() => handleEditAmounts(data)}
+                          title="Editar Importes"
+                        >
+                          <BarChart3 className="w-4 h-4" />
                         </Button>
                         <Button
                           size="sm"
                           variant="ghost"
                           onClick={() => deleteVendorMutation.mutate(data.vendor.id)}
                           disabled={deleteVendorMutation.isPending}
+                          title="Eliminar Vendedor"
                         >
                           <Trash2 className="w-4 h-4" />
                         </Button>
