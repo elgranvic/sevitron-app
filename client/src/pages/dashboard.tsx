@@ -483,7 +483,7 @@ export default function Dashboard() {
             <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
               <Dialog open={showDayStart} onOpenChange={setShowDayStart}>
                 <DialogTrigger asChild>
-                  <Button className="btn-primary-modern">
+                  <Button className="btn-control bg-gradient-to-r from-slate-600 to-slate-700 hover:from-slate-700 hover:to-slate-800 text-white focus:ring-slate-200">
                     <Play className="w-5 h-5 mr-2" />
                     Arranque de Día
                   </Button>
@@ -709,7 +709,7 @@ export default function Dashboard() {
               <h2 className="text-xl font-bold text-slate-800">Gestión de Vendedores</h2>
               <Dialog open={showAddVendor} onOpenChange={setShowAddVendor}>
                 <DialogTrigger asChild>
-                  <Button className="px-4 py-2 bg-gray-600 hover:bg-gray-700">
+                  <Button className="btn-control bg-gradient-to-r from-slate-600 to-slate-700 hover:from-slate-700 hover:to-slate-800 text-white focus:ring-slate-200">
                     <Plus className="w-4 h-4 mr-2" />
                     Agregar Vendedor
                   </Button>
