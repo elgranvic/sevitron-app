@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -407,7 +407,12 @@ export default function Dashboard() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center space-x-4">
-              <h1 className="text-xl font-semibold text-gray-900">Dashboard de Ventas</h1>
+              <div className="flex items-center space-x-3">
+                <svg className="w-8 h-8" viewBox="0 0 200 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect width="200" height="50" fill="#1f2937"/>
+                  <text x="100" y="30" textAnchor="middle" fill="white" fontSize="18" fontWeight="bold" fontFamily="Arial, sans-serif">SAMSUNG</text>
+                </svg>
+              </div>
               <div className="bg-blue-50 px-3 py-1 rounded-md">
                 <span className="text-sm font-medium text-blue-700">
                   {new Date().toLocaleDateString('es-ES')}
@@ -438,22 +443,20 @@ export default function Dashboard() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {/* Control Panel */}
         <Card className="mb-6">
-          <div className="px-6 py-4 border-b border-gray-200">
-            <h2 className="text-lg font-medium text-gray-900">Panel de Control</h2>
-          </div>
+
           <CardContent className="p-6">
             {/* Quick Sale Input */}
-            <div className="mb-4 p-4 bg-gray-50 rounded-lg">
+            <div className="mb-4 p-6 bg-gradient-to-r from-blue-50 to-green-50 rounded-lg border-2 border-blue-200">
               <div className="flex items-center space-x-4">
                 <div className="flex-1">
-                  <Label htmlFor="quickSale" className="text-sm font-medium">Venta Rápida</Label>
+                  <Label htmlFor="quickSale" className="text-lg font-bold text-blue-700">🚀 Venta Rápida</Label>
                   <Input
                     id="quickSale"
                     type="number"
                     placeholder="Ingrese monto..."
                     value={quickSaleAmount}
                     onChange={(e) => setQuickSaleAmount(e.target.value)}
-                    className="w-full"
+                    className="text-xl font-bold h-12 border-2 border-blue-300 focus:border-blue-500 w-full"
                   />
                 </div>
                 <div className="text-xs text-gray-500 space-y-1">
@@ -463,7 +466,7 @@ export default function Dashboard() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-7 gap-3">
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
               <Dialog open={showDayStart} onOpenChange={setShowDayStart}>
                 <DialogTrigger asChild>
                   <Button className="flex items-center justify-center px-4 py-3 bg-blue-600 hover:bg-blue-700">
@@ -574,29 +577,30 @@ export default function Dashboard() {
                 </DropdownMenuContent>
               </DropdownMenu>
 
-              <Button 
-                onClick={() => setShowSalesHistory(!showSalesHistory)}
-                className="flex items-center justify-center px-4 py-3 bg-green-600 hover:bg-green-700"
-              >
-                <History className="w-4 h-4 mr-2" />
-                Historial Hoy
-              </Button>
-
-              <Button 
-                onClick={() => setShowWeeklyTrends(!showWeeklyTrends)}
-                className="flex items-center justify-center px-4 py-3 bg-purple-600 hover:bg-purple-700"
-              >
-                <TrendingUp className="w-4 h-4 mr-2" />
-                Tendencias  
-              </Button>
-
-              <Button 
-                onClick={() => window.open('/admin', '_blank')}
-                className="flex items-center justify-center px-4 py-3 bg-orange-600 hover:bg-orange-700"
-              >
-                <Shield className="w-4 h-4 mr-2" />
-                Admin
-              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button className="flex items-center justify-center px-4 py-3 bg-orange-600 hover:bg-orange-700">
+                    <Shield className="w-4 h-4 mr-2" />
+                    Admin
+                    <ChevronDown className="w-4 h-4 ml-2" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={() => setShowSalesHistory(!showSalesHistory)}>
+                    <History className="w-4 h-4 mr-2" />
+                    Historial Hoy
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setShowWeeklyTrends(!showWeeklyTrends)}>
+                    <TrendingUp className="w-4 h-4 mr-2" />
+                    Tendencias
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => window.open('/admin', '_blank')}>
+                    <Shield className="w-4 h-4 mr-2" />
+                    Panel Administrativo
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </CardContent>
         </Card>
