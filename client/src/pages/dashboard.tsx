@@ -279,15 +279,15 @@ export default function Dashboard() {
   const totalTvYear = dashboardData.reduce((sum, data) => sum + parseFloat(data.tvTotal || "0"), 0);
   const totalBalance = totalPhoneToday + totalTvYear;
 
-  // Calculate max value for chart scaling including starting differences
-  const chartData = dashboardData.map(data => {
+  // Calculate max value for chart scaling including starting differences - use sorted data
+  const chartData = sortedDashboardData.map(data => {
     const phoneToday = parseFloat(data.phoneToday || "0");
     const startingDiff = parseFloat(data.startingDifference || "0");
     return phoneToday + startingDiff;
   });
   const maxValue = Math.max(...chartData, 0);
   const minValue = Math.min(...chartData, 0);
-  const chartScale = Math.max(Math.abs(maxValue), Math.abs(minValue)) * 1.1 || 100000;
+  const chartScale = Math.max(Math.abs(maxValue), Math.abs(minValue)) * 1.1 || 100;
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -716,9 +716,9 @@ export default function Dashboard() {
                 <div className="absolute bottom-0 inset-x-0 flex items-end justify-around h-full px-4">
                   {/* Zero line for negative values */}
                   <div 
-                    className="absolute left-0 right-0 border-t border-gray-400"
+                    className="absolute left-0 right-0 border-t-2 border-gray-400"
                     style={{ 
-                      bottom: `${chartScale > 0 ? (Math.abs(minValue) / chartScale) * 100 : 50}%` 
+                      bottom: `${Math.abs(minValue) / (maxValue - minValue) * 100}%` 
                     }}
                   />
                   
@@ -728,25 +728,27 @@ export default function Dashboard() {
                     const totalAmount = phoneAmount + startingDiff;
                     
                     const isNegative = totalAmount < 0;
-                    const height = chartScale > 0 ? (Math.abs(totalAmount) / chartScale) * 50 : 0;
-                    const zeroLine = chartScale > 0 ? (Math.abs(minValue) / chartScale) * 100 : 50;
+                    const heightPercent = Math.abs(totalAmount) / (maxValue - minValue) * 100;
+                    const zeroLinePercent = Math.abs(minValue) / (maxValue - minValue) * 100;
                     
                     return (
                       <div key={data.vendor.id} className="flex flex-col items-center space-y-2 relative">
-                        <div
-                          className={`w-8 transition-all duration-300 ${
-                            isNegative 
-                              ? 'bg-red-500 hover:bg-red-600 rounded-b-sm' 
-                              : 'bg-telefonia-500 hover:bg-telefonia-600 rounded-t-sm'
-                          }`}
-                          style={{ 
-                            height: `${height}%`,
-                            position: 'absolute',
-                            bottom: isNegative ? `${zeroLine}%` : `${zeroLine - height}%`
-                          }}
-                          title={`Total: €${totalAmount.toLocaleString('es-ES', { minimumFractionDigits: 2 })} (Hoy: €${phoneAmount.toLocaleString('es-ES', { minimumFractionDigits: 2 })}, Diferencia: €${startingDiff.toLocaleString('es-ES', { minimumFractionDigits: 2 })})`}
-                        />
-                        <span className="text-xs text-gray-600 font-medium mt-2" style={{ position: 'absolute', bottom: '-20px', whiteSpace: 'nowrap' }}>
+                        {totalAmount !== 0 && (
+                          <div
+                            className={`w-12 transition-all duration-300 ${
+                              isNegative 
+                                ? 'bg-red-500 hover:bg-red-600' 
+                                : 'bg-telefonia-500 hover:bg-telefonia-600'
+                            }`}
+                            style={{ 
+                              height: `${heightPercent}%`,
+                              position: 'absolute',
+                              bottom: isNegative ? `${zeroLinePercent - heightPercent}%` : `${zeroLinePercent}%`
+                            }}
+                            title={`Total: €${totalAmount.toLocaleString('es-ES', { minimumFractionDigits: 2 })} (Hoy: €${phoneAmount.toLocaleString('es-ES', { minimumFractionDigits: 2 })}, Diferencia: €${startingDiff.toLocaleString('es-ES', { minimumFractionDigits: 2 })})`}
+                          />
+                        )}
+                        <span className="text-xs text-gray-600 font-medium" style={{ position: 'absolute', bottom: '-25px', whiteSpace: 'nowrap' }}>
                           {data.vendor.name.split(' ')[0]}
                         </span>
                       </div>
