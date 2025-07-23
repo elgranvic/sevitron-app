@@ -408,9 +408,18 @@ export default function Dashboard() {
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center space-x-4">
               <div className="flex items-center space-x-3">
-                <svg className="w-8 h-8" viewBox="0 0 200 50" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <rect width="200" height="50" fill="#1f2937"/>
-                  <text x="100" y="30" textAnchor="middle" fill="white" fontSize="18" fontWeight="bold" fontFamily="Arial, sans-serif">SAMSUNG</text>
+                <svg className="w-32 h-12" viewBox="0 0 400 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="samsungGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="#1E3A8A" />
+                      <stop offset="50%" stopColor="#3B82F6" />
+                      <stop offset="100%" stopColor="#1E40AF" />
+                    </linearGradient>
+                  </defs>
+                  <rect width="400" height="80" rx="8" fill="url(#samsungGradient)" stroke="#1E40AF" strokeWidth="2"/>
+                  <text x="200" y="48" textAnchor="middle" fill="white" fontSize="28" fontWeight="bold" fontFamily="Arial, sans-serif" letterSpacing="2px">SAMSUNG</text>
+                  <circle cx="50" cy="40" r="6" fill="white" opacity="0.3"/>
+                  <circle cx="350" cy="40" r="6" fill="white" opacity="0.3"/>
                 </svg>
               </div>
               <div className="bg-blue-50 px-3 py-1 rounded-md">
