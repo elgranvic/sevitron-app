@@ -104,7 +104,7 @@ export default function Dashboard() {
       await apiRequest("POST", "/api/day-start", { date: today, differences });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/dashboard"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/dashboard", today] });
       setShowDayStart(false);
       setDayStartDifferences({});
       toast({ title: "Día iniciado exitosamente" });
@@ -120,7 +120,7 @@ export default function Dashboard() {
       await apiRequest("POST", "/api/phone-sales", { vendorId, amount });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/dashboard"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/dashboard", today] });
       queryClient.invalidateQueries({ queryKey: ["/api/vendors"] });
       setSaleAmount("");
       toast({ title: "Venta de telefonía registrada" });
@@ -133,7 +133,7 @@ export default function Dashboard() {
       await apiRequest("POST", "/api/tv-sales", { vendorId, amount });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/dashboard"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/dashboard", today] });
       queryClient.invalidateQueries({ queryKey: ["/api/vendors"] });
       setSaleAmount("");
       toast({ title: "Venta de televisión registrada" });
@@ -146,7 +146,7 @@ export default function Dashboard() {
       await apiRequest("DELETE", `/api/day/${date}`);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/dashboard"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/dashboard", today] });
       setShowDayStart(false);
       toast({ title: "Día borrado exitosamente" });
     },
@@ -170,7 +170,7 @@ export default function Dashboard() {
       });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/dashboard"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/dashboard", today] });
       setShowEditAmounts(false);
       setEditingAmountsVendor(null);
       setEditPassword("");
