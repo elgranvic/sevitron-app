@@ -225,11 +225,36 @@ export class DatabaseStorage implements IStorage {
     const today = new Date().toISOString().split('T')[0];
     const dailySale = await this.getDailySalesByVendor(vendorId, today);
     
+    // Clear existing phone sales for today for this vendor
+    await db.delete(phoneSalesHistory)
+      .where(and(eq(phoneSalesHistory.vendorId, vendorId), eq(phoneSalesHistory.date, today)));
+    
+    // Clear existing TV sales for this vendor (since they're permanent, we replace all)
+    await db.delete(tvSalesHistory).where(eq(tvSalesHistory.vendorId, vendorId));
+    
+    // Add new phone sale record if amount > 0
+    if (parseFloat(phoneAmount) > 0) {
+      await db.insert(phoneSalesHistory).values({
+        vendorId: vendorId,
+        amount: phoneAmount,
+        date: today
+      });
+    }
+    
+    // Add new TV sale record - use the exact amount provided
+    if (parseFloat(tvAmount) > 0) {
+      await db.insert(tvSalesHistory).values({
+        vendorId: vendorId,
+        amount: tvAmount
+      });
+    }
+    
+    // Update daily sales record
     await this.createOrUpdateDailySales({
       vendorId: vendorId,
       date: today,
       phoneAmount: phoneAmount,
-      tvAmount: tvAmount,
+      tvAmount: "0", // TV amount in daily sales should be 0 as it's tracked separately
       startingDifference: dailySale?.startingDifference || "0",
     });
   }

@@ -176,13 +176,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const expectedPassword = (today.getDate() + 1).toString();
       
       if (password !== expectedPassword) {
-        return res.status(401).json({ message: "Contraseña incorrecta" });
+        return res.status(401).json({ message: "Clave incorrecta" });
       }
       
       await storage.updateVendorAmounts(vendorId, phoneAmount, tvAmount);
       res.json({ message: "Amounts updated successfully" });
     } catch (error) {
-      res.status(500).json({ message: "Failed to update amounts" });
+      console.error("Error updating vendor amounts:", error);
+      res.status(500).json({ message: "Error al actualizar los importes" });
     }
   });
 

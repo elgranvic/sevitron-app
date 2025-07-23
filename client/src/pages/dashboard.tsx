@@ -591,9 +591,7 @@ export default function Dashboard() {
                       placeholder="Ingrese la clave"
                       required
                     />
-                    <div className="text-xs text-gray-500 mt-1">
-                      La clave es el día de hoy + 1
-                    </div>
+
                   </div>
                   <div className="flex justify-end space-x-3 pt-4">
                     <Button

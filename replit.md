@@ -47,12 +47,17 @@ Preferred communication style: Simple, everyday language.
 - `POST /api/phone-sales` - Record phone sales
 - `POST /api/tv-sales` - Record TV sales
 - `GET /api/dashboard/:date` - Dashboard data aggregation
+- `DELETE /api/day/:date` - Clear day data with security
+- `PUT /api/vendor-amounts/:id` - Edit vendor amounts with security key
 
 ### Frontend Features
 - Responsive dashboard with vendor cards
 - Real-time sales tracking (phone and TV)
 - Vendor management (add/delete)
 - Day start initialization with difference tracking
+- Security-protected amount editing (password: current day + 1)
+- Automatic vendor sorting by performance (lowest to highest)
+- Column charts with positive/negative value support
 - Toast notifications for user feedback
 
 ## Data Flow
@@ -96,3 +101,20 @@ Preferred communication style: Simple, everyday language.
 - `NODE_ENV`: Environment detection for development features
 
 The application uses a shared TypeScript configuration and path aliases for clean imports across the monorepo structure, with careful separation of client, server, and shared code.
+
+## Recent Changes (July 2025)
+
+### Security & Editing Features
+✓ Fixed edit amounts functionality - now correctly updates both phone and TV totals
+✓ Removed security hint for password protection (password: current day + 1)
+✓ Enhanced error messages with Spanish translations
+
+### Chart & Visualization Improvements  
+✓ Fixed column chart display - now shows both positive and negative values
+✓ Improved chart scaling and zero-line positioning
+✓ Added proper vendor sorting by total performance (lowest to highest)
+
+### Database Operations
+✓ Corrected vendor amount updates to properly clear and replace historical data
+✓ Enhanced data integrity for TV sales total calculations
+✓ Improved transaction handling for complex data updates
