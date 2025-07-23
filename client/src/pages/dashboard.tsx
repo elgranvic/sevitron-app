@@ -409,19 +409,11 @@ export default function Dashboard() {
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center space-x-4">
               <div className="samsung-logo-container">
-                <svg className="w-36 h-14" viewBox="0 0 450 90" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <defs>
-                    <linearGradient id="samsungGradientPro" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="#ffffff" />
-                      <stop offset="50%" stopColor="#f8fafc" />
-                      <stop offset="100%" stopColor="#e2e8f0" />
-                    </linearGradient>
-                    <filter id="textShadow">
-                      <feDropShadow dx="0" dy="2" stdDeviation="3" floodOpacity="0.3"/>
-                    </filter>
-                  </defs>
-                  <text x="225" y="55" textAnchor="middle" fill="url(#samsungGradientPro)" fontSize="32" fontWeight="bold" fontFamily="Arial, sans-serif" letterSpacing="3px" filter="url(#textShadow)">SAMSUNG</text>
-                </svg>
+                <img 
+                  src="/attached_assets/logo samsung_1753310388425.png" 
+                  alt="Samsung Logo" 
+                  className="h-12 w-auto object-contain"
+                />
               </div>
               <div className="bg-gradient-to-r from-blue-100 to-indigo-100 px-4 py-2 rounded-lg shadow-sm border border-blue-200">
                 <span className="text-sm font-semibold text-blue-800 tracking-wide">
