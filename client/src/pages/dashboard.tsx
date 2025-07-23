@@ -438,7 +438,7 @@ export default function Dashboard() {
               {/* Vendor for Phone Sales (Green) */}
               <div className="text-center">
                 <div className="text-sm text-gray-500">Próxima Venta Telefonía</div>
-                <div className="text-lg font-bold text-telefonia-600">
+                <div className="text-lg font-bold text-green-700">
                   {lowestGreenVendor?.vendor.name.split(' ')[0] || 'N/A'}
                 </div>
               </div>
@@ -446,7 +446,7 @@ export default function Dashboard() {
               {/* Vendor for TV Sales (Red) */}
               <div className="text-center">
                 <div className="text-sm text-gray-500">Próxima Venta Televisión</div>
-                <div className="text-lg font-bold text-television-600">
+                <div className="text-lg font-bold text-red-700">
                   {lowestTvVendor?.vendor.name.split(' ')[0] || 'N/A'}
                 </div>
               </div>
@@ -628,7 +628,7 @@ export default function Dashboard() {
             <div className="vendor-content">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <h4 className="text-lg font-bold text-emerald-800 mb-4 flex items-center">
+                  <h4 className="text-lg font-bold text-green-800 mb-4 flex items-center">
                     <Phone className="w-5 h-5 mr-2" />
                     Ventas de Telefonía
                   </h4>
@@ -650,7 +650,7 @@ export default function Dashboard() {
                   </div>
                 </div>
                 <div>
-                  <h4 className="text-lg font-bold text-rose-800 mb-4 flex items-center">
+                  <h4 className="text-lg font-bold text-red-800 mb-4 flex items-center">
                     <Tv className="w-5 h-5 mr-2" />
                     Ventas de Televisión
                   </h4>
@@ -826,7 +826,7 @@ export default function Dashboard() {
                     Vendedor: <strong>{editingAmountsVendor.vendor.name}</strong>
                   </div>
                   <div>
-                    <Label htmlFor="edit-phone-amount">Importe Telefonía (Verde)</Label>
+                    <Label htmlFor="edit-phone-amount" className="text-green-700 font-semibold">Importe Telefonía (Verde)</Label>
                     <Input
                       id="edit-phone-amount"
                       type="number"
@@ -837,7 +837,7 @@ export default function Dashboard() {
                     />
                   </div>
                   <div>
-                    <Label htmlFor="edit-tv-amount">Importe Televisión (Rojo)</Label>
+                    <Label htmlFor="edit-tv-amount" className="text-red-700 font-semibold">Importe Televisión (Rojo)</Label>
                     <Input
                       id="edit-tv-amount"
                       type="number"
@@ -887,8 +887,8 @@ export default function Dashboard() {
                 <TableRow>
                   <TableHead className="text-slate-700 font-semibold">Número</TableHead>
                   <TableHead className="text-slate-700 font-semibold">Nombre</TableHead>
-                  <TableHead className="text-slate-700 font-semibold">Telefonía Hoy</TableHead>
-                  <TableHead className="text-slate-700 font-semibold">Televisión Total</TableHead>
+                  <TableHead className="text-green-700 font-semibold">Telefonía Hoy</TableHead>
+                  <TableHead className="text-red-700 font-semibold">Televisión Total</TableHead>
                   <TableHead className="text-slate-700 font-semibold">Venta Rápida</TableHead>
                   <TableHead className="text-slate-700 font-semibold">Acciones</TableHead>
                 </TableRow>

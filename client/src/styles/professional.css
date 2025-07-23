@@ -38,11 +38,11 @@
   }
   
   .btn-telefonia-modern {
-    @apply btn-control bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white focus:ring-emerald-200;
+    @apply btn-control bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white focus:ring-green-200;
   }
   
   .btn-television-modern {
-    @apply btn-control bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-700 hover:to-red-700 text-white focus:ring-rose-200;
+    @apply btn-control bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white focus:ring-red-200;
   }
   
   .btn-admin-modern {
@@ -68,11 +68,11 @@
   }
   
   .stat-value-telefonia {
-    @apply text-2xl font-bold text-emerald-700;
+    @apply text-2xl font-bold text-green-700;
   }
   
   .stat-value-television {
-    @apply text-2xl font-bold text-rose-700;
+    @apply text-2xl font-bold text-red-700;
   }
   
   .stat-label {
@@ -102,11 +102,11 @@
   
   /* Professional Badges */
   .badge-telefonia-modern {
-    @apply inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-gradient-to-r from-emerald-100 to-teal-100 text-emerald-800 border border-emerald-200;
+    @apply inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-gradient-to-r from-green-100 to-green-200 text-green-800 border border-green-300;
   }
   
   .badge-television-modern {
-    @apply inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-gradient-to-r from-rose-100 to-red-100 text-rose-800 border border-rose-200;
+    @apply inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-gradient-to-r from-red-100 to-red-200 text-red-800 border border-red-300;
   }
   
   /* Professional Inputs */
@@ -163,9 +163,9 @@
 }
 
 /* Professional Color Overrides */
-.text-telefonia-600 { @apply text-emerald-700; }
-.text-telefonia-800 { @apply text-emerald-800; }
-.bg-telefonia-100 { @apply bg-emerald-100; }
-.text-television-600 { @apply text-rose-700; }
-.text-television-800 { @apply text-rose-800; }
-.bg-television-100 { @apply bg-rose-100; }
+.text-telefonia-600 { @apply text-green-700; }
+.text-telefonia-800 { @apply text-green-800; }
+.bg-telefonia-100 { @apply bg-green-100; }
+.text-television-600 { @apply text-red-700; }
+.text-television-800 { @apply text-red-800; }
+.bg-television-100 { @apply bg-red-100; }
