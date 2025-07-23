@@ -13,7 +13,7 @@ import {
   type InsertPhoneSales
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, and } from "drizzle-orm";
+import { eq, and, desc } from "drizzle-orm";
 
 export interface IStorage {
   // Vendor management
@@ -36,6 +36,7 @@ export interface IStorage {
   addPhoneSale(sale: InsertPhoneSales): Promise<PhoneSalesHistory>;
   getPhoneSalesForDate(date: string): Promise<PhoneSalesHistory[]>;
   getPhoneSalesForVendorToday(vendorId: number, date: string): Promise<PhoneSalesHistory[]>;
+  getAllTvSales(): Promise<TvSalesHistory[]>;
 
   // TV sales (permanent)
   addTvSale(sale: InsertTvSales): Promise<TvSalesHistory>;
@@ -183,6 +184,10 @@ export class DatabaseStorage implements IStorage {
   async getPhoneSalesForVendorToday(vendorId: number, date: string): Promise<PhoneSalesHistory[]> {
     return await db.select().from(phoneSalesHistory)
       .where(and(eq(phoneSalesHistory.vendorId, vendorId), eq(phoneSalesHistory.date, date)));
+  }
+
+  async getAllTvSales(): Promise<TvSalesHistory[]> {
+    return await db.select().from(tvSalesHistory).orderBy(desc(tvSalesHistory.timestamp));
   }
 
   async addTvSale(sale: InsertTvSales): Promise<TvSalesHistory> {

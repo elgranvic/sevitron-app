@@ -129,6 +129,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get phone sales for specific date
+  app.get("/api/phone-sales/:date", async (req, res) => {
+    try {
+      const date = req.params.date;
+      const sales = await storage.getPhoneSalesForDate(date);
+      res.json(sales);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to get phone sales" });
+    }
+  });
+
+  // Get TV sales for today (all TV sales)
+  app.get("/api/tv-sales/:date", async (req, res) => {
+    try {
+      const sales = await storage.getAllTvSales();
+      res.json(sales);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to get TV sales" });
+    }
+  });
+
   // Dashboard data route
   app.get("/api/dashboard/:date", async (req, res) => {
     try {

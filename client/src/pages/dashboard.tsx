@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { Card, CardContent } from "@/components/ui/card";
@@ -11,7 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { ChevronDown, Phone, Tv, Play, Plus, Edit, Trash2, BarChart3, TrendingUp } from "lucide-react";
+import { ChevronDown, Phone, Tv, Play, Plus, Edit, Trash2, BarChart3, TrendingUp, Zap, Clock, History, Undo2 } from "lucide-react";
 import type { Vendor } from "@shared/schema";
 
 interface DashboardData {
@@ -37,6 +37,9 @@ export default function Dashboard() {
   const [editPassword, setEditPassword] = useState("");
   const [editPhoneAmount, setEditPhoneAmount] = useState("");
   const [editTvAmount, setEditTvAmount] = useState("");
+  const [showSalesHistory, setShowSalesHistory] = useState(false);
+  const [showWeeklyTrends, setShowWeeklyTrends] = useState(false);
+  const [quickSaleAmount, setQuickSaleAmount] = useState("");
 
   // Fetch vendors
   const { data: vendors = [] } = useQuery<Vendor[]>({
@@ -46,6 +49,17 @@ export default function Dashboard() {
   // Fetch dashboard data
   const { data: dashboardData = [] } = useQuery<DashboardData[]>({
     queryKey: ["/api/dashboard", today],
+  });
+
+  // Fetch today's sales history
+  const { data: todayPhoneSales = [] } = useQuery({
+    queryKey: ["/api/phone-sales", today],
+    enabled: showSalesHistory,
+  });
+
+  const { data: todayTvSales = [] } = useQuery({
+    queryKey: ["/api/tv-sales", today], 
+    enabled: showSalesHistory,
   });
 
   // Add vendor mutation
@@ -268,12 +282,49 @@ export default function Dashboard() {
     }
   };
 
+  // Quick sale handler - no prompts, uses quickSaleAmount
+  const handleQuickSale = (vendorId: number, type: 'phone' | 'tv') => {
+    if (quickSaleAmount && !isNaN(parseFloat(quickSaleAmount))) {
+      if (type === 'phone') {
+        phoneSaleMutation.mutate({ vendorId, amount: quickSaleAmount });
+      } else {
+        tvSaleMutation.mutate({ vendorId, amount: quickSaleAmount });
+      }
+      setQuickSaleAmount(""); // Clear after use
+    } else {
+      toast({ title: "Ingrese un monto válido para venta rápida", variant: "destructive" });
+    }
+  };
+
+
+
   // Sort vendors by accumulated phone sales (green history) - lowest to highest
   const sortedDashboardData = [...dashboardData].sort((a, b) => {
     const aPhoneTotal = parseFloat(a.totalGreen || a.phoneToday || "0") + parseFloat(a.startingDifference || "0");
     const bPhoneTotal = parseFloat(b.totalGreen || b.phoneToday || "0") + parseFloat(b.startingDifference || "0");
     return aPhoneTotal - bPhoneTotal;
   });
+
+  // Add keyboard event listener
+  useEffect(() => {
+    const handleKeyboardEvent = (e: KeyboardEvent) => {
+      if (e.altKey && quickSaleAmount) {
+        const key = e.key;
+        const vendorIndex = parseInt(key) - 1;
+        if (vendorIndex >= 0 && vendorIndex < sortedDashboardData.length) {
+          e.preventDefault();
+          if (e.shiftKey) {
+            handleQuickSale(sortedDashboardData[vendorIndex].vendor.id, 'tv');
+          } else {
+            handleQuickSale(sortedDashboardData[vendorIndex].vendor.id, 'phone');
+          }
+        }
+      }
+    };
+    
+    document.addEventListener('keydown', handleKeyboardEvent);
+    return () => document.removeEventListener('keydown', handleKeyboardEvent);
+  }, [quickSaleAmount, sortedDashboardData]);
 
   // Find vendor with lowest TV sales for highlighting
   const lowestTvVendor = dashboardData.reduce((prev, current) => {
@@ -327,7 +378,28 @@ export default function Dashboard() {
             <h2 className="text-lg font-medium text-gray-900">Panel de Control</h2>
           </div>
           <CardContent className="p-6">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {/* Quick Sale Input */}
+            <div className="mb-4 p-4 bg-gray-50 rounded-lg">
+              <div className="flex items-center space-x-4">
+                <div className="flex-1">
+                  <Label htmlFor="quickSale" className="text-sm font-medium">Venta Rápida</Label>
+                  <Input
+                    id="quickSale"
+                    type="number"
+                    placeholder="Ingrese monto..."
+                    value={quickSaleAmount}
+                    onChange={(e) => setQuickSaleAmount(e.target.value)}
+                    className="w-full"
+                  />
+                </div>
+                <div className="text-xs text-gray-500 space-y-1">
+                  <div>Alt + 1-4: Teléfono</div>
+                  <div>Alt + Shift + 1-4: TV</div>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <Dialog open={showDayStart} onOpenChange={setShowDayStart}>
                 <DialogTrigger asChild>
                   <Button className="flex items-center justify-center px-4 py-3 bg-blue-600 hover:bg-blue-700">
@@ -440,6 +512,83 @@ export default function Dashboard() {
             </div>
           </CardContent>
         </Card>
+
+        {/* Sales History Panel */}
+        {showSalesHistory && (
+          <Card className="mb-6">
+            <div className="px-6 py-4 border-b border-gray-200">
+              <h3 className="text-lg font-medium text-gray-900">Historial de Ventas del Día</h3>
+            </div>
+            <CardContent className="p-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <h4 className="font-medium text-telefonia-800 mb-3">Ventas de Telefonía</h4>
+                  <div className="space-y-2 max-h-40 overflow-y-auto">
+                    {todayPhoneSales.length > 0 ? (
+                      todayPhoneSales.map((sale: any, index: number) => (
+                        <div key={index} className="flex justify-between items-center p-2 bg-telefonia-50 rounded">
+                          <span className="text-sm">
+                            {vendors.find(v => v.id === sale.vendorId)?.name || 'N/A'}
+                          </span>
+                          <span className="font-medium text-telefonia-700">
+                            €{parseFloat(sale.amount).toLocaleString('es-ES', { minimumFractionDigits: 2 })}
+                          </span>
+                        </div>
+                      ))
+                    ) : (
+                      <p className="text-gray-500 text-sm">Sin ventas de telefonía hoy</p>
+                    )}
+                  </div>
+                </div>
+                <div>
+                  <h4 className="font-medium text-television-800 mb-3">Ventas de Televisión</h4>
+                  <div className="space-y-2 max-h-40 overflow-y-auto">
+                    {todayTvSales.length > 0 ? (
+                      todayTvSales.slice(0, 10).map((sale: any, index: number) => (
+                        <div key={index} className="flex justify-between items-center p-2 bg-television-50 rounded">
+                          <span className="text-sm">
+                            {vendors.find(v => v.id === sale.vendorId)?.name || 'N/A'}
+                          </span>
+                          <span className="font-medium text-television-700">
+                            €{parseFloat(sale.amount).toLocaleString('es-ES', { minimumFractionDigits: 2 })}
+                          </span>
+                        </div>
+                      ))
+                    ) : (
+                      <p className="text-gray-500 text-sm">Sin ventas de TV registradas</p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Weekly Trends Panel */}
+        {showWeeklyTrends && (
+          <Card className="mb-6">
+            <div className="px-6 py-4 border-b border-gray-200">
+              <h3 className="text-lg font-medium text-gray-900">Tendencias de la Semana</h3>
+            </div>
+            <CardContent className="p-6">
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                {sortedDashboardData.map((data, index) => (
+                  <div key={data.vendor.id} className="text-center p-4 bg-gray-50 rounded-lg">
+                    <div className="text-sm font-medium text-gray-700">{data.vendor.name.split(' ')[0]}</div>
+                    <div className="text-lg font-bold text-telefonia-600 mt-2">
+                      €{(parseFloat(data.totalGreen || data.phoneToday || "0") + parseFloat(data.startingDifference || "0")).toLocaleString('es-ES', { minimumFractionDigits: 2 })}
+                    </div>
+                    <div className="text-xs text-gray-500">Posición #{index + 1}</div>
+                    <div className="mt-2 text-sm">
+                      <div className="text-telefonia-600">Tel: €{data.phoneToday}</div>
+                      <div className="text-television-600">TV: €{data.tvTotal}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Vendors Management */}
         <Card className="mb-6">
@@ -628,6 +777,7 @@ export default function Dashboard() {
                   <TableHead>Nombre</TableHead>
                   <TableHead>Telefonía Hoy</TableHead>
                   <TableHead>Televisión Total</TableHead>
+                  <TableHead>Venta Rápida</TableHead>
                   <TableHead>Acciones</TableHead>
                 </TableRow>
               </TableHeader>
@@ -658,6 +808,30 @@ export default function Dashboard() {
                             ⭐ PRÓXIMO
                           </Badge>
                         )}
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center space-x-1">
+                        <Button 
+                          size="sm" 
+                          onClick={() => handleQuickSale(data.vendor.id, 'phone')}
+                          disabled={!quickSaleAmount || phoneSaleMutation.isPending}
+                          className="bg-telefonia-600 hover:bg-telefonia-700 text-white px-2 py-1"
+                          title="Venta Rápida Teléfono"
+                        >
+                          <Phone className="w-3 h-3 mr-1" />
+                          <Zap className="w-3 h-3" />
+                        </Button>
+                        <Button 
+                          size="sm" 
+                          onClick={() => handleQuickSale(data.vendor.id, 'tv')}
+                          disabled={!quickSaleAmount || tvSaleMutation.isPending}
+                          className="bg-television-600 hover:bg-television-700 text-white px-2 py-1"
+                          title="Venta Rápida TV"
+                        >
+                          <Tv className="w-3 h-3 mr-1" />
+                          <Zap className="w-3 h-3" />
+                        </Button>
                       </div>
                     </TableCell>
                     <TableCell>
