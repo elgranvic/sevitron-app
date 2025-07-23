@@ -116,7 +116,20 @@ export default function Dashboard() {
   // Day start mutation
   const dayStartMutation = useMutation({
     mutationFn: async (differences: { vendorId: number; amount: string }[]) => {
-      await apiRequest("POST", "/api/day-start", { date: today, differences });
+      const response = await fetch("/api/day-start", {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ date: today, differences }),
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Error al iniciar el día');
+      }
+      
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/dashboard", today] });
@@ -132,7 +145,20 @@ export default function Dashboard() {
   // Phone sale mutation
   const phoneSaleMutation = useMutation({
     mutationFn: async ({ vendorId, amount }: { vendorId: number; amount: string }) => {
-      await apiRequest("POST", "/api/phone-sales", { vendorId, amount });
+      const response = await fetch("/api/phone-sales", {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ vendorId, amount }),
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Error al registrar venta de teléfono');
+      }
+      
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/dashboard", today] });
@@ -145,7 +171,20 @@ export default function Dashboard() {
   // TV sale mutation
   const tvSaleMutation = useMutation({
     mutationFn: async ({ vendorId, amount }: { vendorId: number; amount: string }) => {
-      await apiRequest("POST", "/api/tv-sales", { vendorId, amount });
+      const response = await fetch("/api/tv-sales", {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ vendorId, amount }),
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Error al registrar venta de TV');
+      }
+      
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/dashboard", today] });
@@ -158,7 +197,19 @@ export default function Dashboard() {
   // Clear day mutation
   const clearDayMutation = useMutation({
     mutationFn: async (date: string) => {
-      await apiRequest("DELETE", `/api/day/${date}`);
+      const response = await fetch(`/api/day/${date}`, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Error al borrar el día');
+      }
+      
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/dashboard", today] });
@@ -178,11 +229,24 @@ export default function Dashboard() {
       phoneAmount: string; 
       tvAmount: string; 
     }) => {
-      await apiRequest("PUT", `/api/vendor-amounts/${vendorId}`, { 
-        password, 
-        phoneAmount, 
-        tvAmount 
+      const response = await fetch(`/api/vendor-amounts/${vendorId}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ 
+          password, 
+          phoneAmount, 
+          tvAmount 
+        }),
       });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Error al editar montos');
+      }
+      
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/dashboard", today] });
