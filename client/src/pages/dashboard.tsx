@@ -399,7 +399,7 @@ export default function Dashboard() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-7 gap-3">
               <Dialog open={showDayStart} onOpenChange={setShowDayStart}>
                 <DialogTrigger asChild>
                   <Button className="flex items-center justify-center px-4 py-3 bg-blue-600 hover:bg-blue-700">
@@ -509,6 +509,30 @@ export default function Dashboard() {
                   ))}
                 </DropdownMenuContent>
               </DropdownMenu>
+
+              <Button 
+                onClick={() => setShowSalesHistory(!showSalesHistory)}
+                className="flex items-center justify-center px-4 py-3 bg-green-600 hover:bg-green-700"
+              >
+                <History className="w-4 h-4 mr-2" />
+                Historial Hoy
+              </Button>
+
+              <Button 
+                onClick={() => setShowWeeklyTrends(!showWeeklyTrends)}
+                className="flex items-center justify-center px-4 py-3 bg-purple-600 hover:bg-purple-700"
+              >
+                <TrendingUp className="w-4 h-4 mr-2" />
+                Tendencias  
+              </Button>
+
+              <Button 
+                onClick={() => window.open('/admin', '_blank')}
+                className="flex items-center justify-center px-4 py-3 bg-orange-600 hover:bg-orange-700"
+              >
+                <Shield className="w-4 h-4 mr-2" />
+                Admin
+              </Button>
             </div>
           </CardContent>
         </Card>
