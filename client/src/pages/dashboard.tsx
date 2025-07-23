@@ -460,20 +460,18 @@ export default function Dashboard() {
         <div className="card-control-panel mb-8 animate-fade-in">
           <div className="p-8">
             {/* Quick Sale Input */}
-            <div className="quick-sale-container mb-6">
-              <div className="flex items-center space-x-4">
-                <div className="flex-1">
-                  <Label htmlFor="quickSale" className="text-xl font-bold text-indigo-800 mb-3 block">🚀 Venta Rápida</Label>
-                  <Input
-                    id="quickSale"
-                    type="number"
-                    placeholder="Ingrese el monto de la venta..."
-                    value={quickSaleAmount}
-                    onChange={(e) => setQuickSaleAmount(e.target.value)}
-                    className="quick-sale-input w-full"
-                  />
-                </div>
-                <div className="text-xs text-gray-500 space-y-1">
+            <div className="mb-6 flex justify-center">
+              <div className="w-80">
+                <Label htmlFor="quickSale" className="text-2xl font-bold text-indigo-800 mb-4 block text-center">🚀 Venta Rápida</Label>
+                <Input
+                  id="quickSale"
+                  type="number"
+                  placeholder="Ingrese el monto..."
+                  value={quickSaleAmount}
+                  onChange={(e) => setQuickSaleAmount(e.target.value)}
+                  className="text-3xl font-bold text-center py-6 px-4 border-2 border-indigo-300 rounded-lg focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
+                />
+                <div className="text-center mt-3 text-sm text-gray-500 space-y-1">
                   <div>Alt + 1-4: Teléfono</div>
                   <div>Alt + Shift + 1-4: TV</div>
                 </div>
