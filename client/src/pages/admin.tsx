@@ -76,8 +76,8 @@ export default function Admin() {
       });
       setShowEditDialog(false);
       setEditingTransaction(null);
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/all-transactions"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/dashboard"] });
+      // Force complete cache invalidation for cross-window sync
+      queryClient.clear();
       refetchTransactions();
     },
     onError: (error: any) => {
@@ -116,8 +116,8 @@ export default function Admin() {
       });
       setShowDeleteDialog(false);
       setDeletingTransaction(null);
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/all-transactions"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/dashboard"] });
+      // Force complete cache invalidation for cross-window sync
+      queryClient.clear();
       refetchTransactions();
     },
     onError: (error: any) => {
