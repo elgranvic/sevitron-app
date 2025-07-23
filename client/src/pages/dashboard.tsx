@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { ChevronDown, Phone, Tv, Play, Plus, Edit, Trash2, BarChart3, TrendingUp, Zap, Clock, History, Undo2, Shield } from "lucide-react";
+import samsungLogo from "@assets/logo samsung_1753310486064.png";
 import type { Vendor } from "@shared/schema";
 
 
@@ -410,7 +411,7 @@ export default function Dashboard() {
             <div className="flex items-center space-x-4">
               <div className="samsung-logo-container">
                 <img 
-                  src="/attached_assets/logo samsung_1753310388425.png" 
+                  src={samsungLogo} 
                   alt="Samsung Logo" 
                   className="h-12 w-auto object-contain"
                 />
