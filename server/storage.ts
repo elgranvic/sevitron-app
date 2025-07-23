@@ -42,6 +42,13 @@ export interface IStorage {
   addTvSale(sale: InsertTvSales): Promise<TvSalesHistory>;
   getTvSalesTotal(vendorId: number): Promise<string>;
   getAllTvSales(): Promise<TvSalesHistory[]>;
+
+  // Admin functions for transaction management
+  getAllPhoneSales(): Promise<PhoneSalesHistory[]>;
+  updatePhoneSale(id: number, amount: string): Promise<PhoneSalesHistory | undefined>;
+  deletePhoneSale(id: number): Promise<boolean>;
+  updateTvSale(id: number, amount: string): Promise<TvSalesHistory | undefined>;
+  deleteTvSale(id: number): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -188,6 +195,39 @@ export class DatabaseStorage implements IStorage {
 
   async getAllTvSales(): Promise<TvSalesHistory[]> {
     return await db.select().from(tvSalesHistory).orderBy(desc(tvSalesHistory.timestamp));
+  }
+
+  // Admin functions for transaction management
+  async getAllPhoneSales(): Promise<PhoneSalesHistory[]> {
+    return await db.select().from(phoneSalesHistory).orderBy(desc(phoneSalesHistory.timestamp));
+  }
+
+  async updatePhoneSale(id: number, amount: string): Promise<PhoneSalesHistory | undefined> {
+    const [updated] = await db
+      .update(phoneSalesHistory)
+      .set({ amount })
+      .where(eq(phoneSalesHistory.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deletePhoneSale(id: number): Promise<boolean> {
+    const result = await db.delete(phoneSalesHistory).where(eq(phoneSalesHistory.id, id));
+    return result.rowCount > 0;
+  }
+
+  async updateTvSale(id: number, amount: string): Promise<TvSalesHistory | undefined> {
+    const [updated] = await db
+      .update(tvSalesHistory)
+      .set({ amount })
+      .where(eq(tvSalesHistory.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteTvSale(id: number): Promise<boolean> {
+    const result = await db.delete(tvSalesHistory).where(eq(tvSalesHistory.id, id));
+    return result.rowCount > 0;
   }
 
   async addTvSale(sale: InsertTvSales): Promise<TvSalesHistory> {

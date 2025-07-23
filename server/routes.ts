@@ -211,6 +211,131 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin routes for transaction management
+  const ADMIN_PASSWORD = "admin2025";
+
+  app.get("/api/admin/all-transactions", async (req, res) => {
+    try {
+      const { password } = req.query;
+      
+      if (password !== ADMIN_PASSWORD) {
+        return res.status(401).json({ message: "Clave de administrador incorrecta" });
+      }
+
+      const [phoneSales, tvSales, vendors] = await Promise.all([
+        storage.getAllPhoneSales(),
+        storage.getAllTvSales(),
+        storage.getVendors()
+      ]);
+
+      const vendorMap = new Map(vendors.map(v => [v.id, v]));
+
+      const allTransactions = [
+        ...phoneSales.map(sale => ({
+          ...sale,
+          type: 'phone',
+          vendor: vendorMap.get(sale.vendorId),
+          displayDate: new Date(sale.timestamp).toLocaleDateString('es-ES')
+        })),
+        ...tvSales.map(sale => ({
+          ...sale,
+          type: 'tv',
+          vendor: vendorMap.get(sale.vendorId),
+          displayDate: new Date(sale.timestamp).toLocaleDateString('es-ES')
+        }))
+      ].sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+
+      res.json(allTransactions);
+    } catch (error) {
+      console.error("Error getting all transactions:", error);
+      res.status(500).json({ message: "Error al obtener las transacciones" });
+    }
+  });
+
+  app.put("/api/admin/phone-sale/:id", async (req, res) => {
+    try {
+      const { password, amount } = req.body;
+      const id = parseInt(req.params.id);
+      
+      if (password !== ADMIN_PASSWORD) {
+        return res.status(401).json({ message: "Clave de administrador incorrecta" });
+      }
+
+      const updated = await storage.updatePhoneSale(id, amount);
+      if (!updated) {
+        return res.status(404).json({ message: "Venta no encontrada" });
+      }
+
+      res.json(updated);
+    } catch (error) {
+      console.error("Error updating phone sale:", error);
+      res.status(500).json({ message: "Error al actualizar la venta" });
+    }
+  });
+
+  app.delete("/api/admin/phone-sale/:id", async (req, res) => {
+    try {
+      const { password } = req.body;
+      const id = parseInt(req.params.id);
+      
+      if (password !== ADMIN_PASSWORD) {
+        return res.status(401).json({ message: "Clave de administrador incorrecta" });
+      }
+
+      const deleted = await storage.deletePhoneSale(id);
+      if (!deleted) {
+        return res.status(404).json({ message: "Venta no encontrada" });
+      }
+
+      res.json({ message: "Venta eliminada correctamente" });
+    } catch (error) {
+      console.error("Error deleting phone sale:", error);
+      res.status(500).json({ message: "Error al eliminar la venta" });
+    }
+  });
+
+  app.put("/api/admin/tv-sale/:id", async (req, res) => {
+    try {
+      const { password, amount } = req.body;
+      const id = parseInt(req.params.id);
+      
+      if (password !== ADMIN_PASSWORD) {
+        return res.status(401).json({ message: "Clave de administrador incorrecta" });
+      }
+
+      const updated = await storage.updateTvSale(id, amount);
+      if (!updated) {
+        return res.status(404).json({ message: "Venta no encontrada" });
+      }
+
+      res.json(updated);
+    } catch (error) {
+      console.error("Error updating TV sale:", error);
+      res.status(500).json({ message: "Error al actualizar la venta" });
+    }
+  });
+
+  app.delete("/api/admin/tv-sale/:id", async (req, res) => {
+    try {
+      const { password } = req.body;
+      const id = parseInt(req.params.id);
+      
+      if (password !== ADMIN_PASSWORD) {
+        return res.status(401).json({ message: "Clave de administrador incorrecta" });
+      }
+
+      const deleted = await storage.deleteTvSale(id);
+      if (!deleted) {
+        return res.status(404).json({ message: "Venta no encontrada" });
+      }
+
+      res.json({ message: "Venta eliminada correctamente" });
+    } catch (error) {
+      console.error("Error deleting TV sale:", error);
+      res.status(500).json({ message: "Error al eliminar la venta" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

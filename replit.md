@@ -124,3 +124,26 @@ The application uses a shared TypeScript configuration and path aliases for clea
 ✓ **Phone Sales**: Diarias, se reinician cada día
 ✓ **Starting Differences**: Valores iniciales negativos para balance diario
 ✓ **Vendor Sorting**: Por total verde ascendente (menor a mayor rendimiento)
+
+## Actualización Administrativa - Versión Beta Avanzada (Julio 23, 2025)
+
+### Panel Administrativo Completo
+✓ **Interfaz de Administración**: Panel independiente con acceso protegido por clave
+✓ **Gestión de Transacciones**: Visualización, edición y eliminación de todas las ventas
+✓ **Exportación de Datos**: Funcionalidad completa de exportación a Excel/CSV
+✓ **Ventana Separada**: Visualización de datos en nueva ventana para análisis detallado
+✓ **Seguridad Avanzada**: Protección con clave de administrador (admin2025)
+
+### Nuevas Funcionalidades de Productividad
+✓ **Venta Rápida**: Campo de monto único con botones directos por vendedor
+✓ **Botones Inline**: Verde (teléfono) y Rojo (TV) directos en tabla de vendedores
+✓ **Panel de Historial**: Visualización en tiempo real de todas las ventas del día
+✓ **Tendencias Semanales**: Análisis de posiciones y rendimiento por vendedor
+✓ **Atajos de Teclado**: Alt+1-4 para teléfono, Alt+Shift+1-4 para TV
+
+### API Endpoints Administrativos
+✓ `GET /api/admin/all-transactions?password=admin2025` - Obtener todas las transacciones
+✓ `PUT /api/admin/phone-sale/:id` - Editar venta de teléfono
+✓ `DELETE /api/admin/phone-sale/:id` - Eliminar venta de teléfono
+✓ `PUT /api/admin/tv-sale/:id` - Editar venta de TV
+✓ `DELETE /api/admin/tv-sale/:id` - Eliminar venta de TV
