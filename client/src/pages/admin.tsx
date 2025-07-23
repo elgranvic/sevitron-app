@@ -24,6 +24,7 @@ interface Transaction {
     number: string;
   };
   displayDate: string;
+  displayTime: string;
 }
 
 export default function Admin() {
@@ -65,10 +66,11 @@ export default function Admin() {
       setEditingTransaction(null);
       queryClient.invalidateQueries({ queryKey: ["/api/dashboard"] });
     },
-    onError: () => {
+    onError: (error: any) => {
+      console.error("Error updating transaction:", error);
       toast({
         title: "Error",
-        description: "No se pudo actualizar la transacción",
+        description: error.message || "No se pudo actualizar la transacción",
         variant: "destructive",
       });
     },
@@ -90,10 +92,11 @@ export default function Admin() {
       setDeletingTransaction(null);
       queryClient.invalidateQueries({ queryKey: ["/api/dashboard"] });
     },
-    onError: () => {
+    onError: (error: any) => {
+      console.error("Error deleting transaction:", error);
       toast({
         title: "Error",
-        description: "No se pudo eliminar la transacción",
+        description: error.message || "No se pudo eliminar la transacción",
         variant: "destructive",
       });
     },
@@ -158,9 +161,10 @@ export default function Admin() {
     if (transactions.length === 0) return;
 
     const csvData = [
-      ['Fecha', 'Vendedor', 'Número', 'Tipo', 'Monto (€)'],
+      ['Fecha', 'Hora', 'Vendedor', 'Número', 'Tipo', 'Monto (€)'],
       ...transactions.map(t => [
         t.displayDate,
+        t.displayTime,
         t.vendor?.name || 'N/A',
         t.vendor?.number || 'N/A',
         t.type === 'phone' ? 'Telefonía' : 'Televisión',
@@ -278,6 +282,7 @@ export default function Admin() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Fecha</TableHead>
+                    <TableHead>Hora</TableHead>
                     <TableHead>Vendedor</TableHead>
                     <TableHead>Número</TableHead>
                     <TableHead>Tipo</TableHead>
@@ -289,12 +294,13 @@ export default function Admin() {
                   {transactions.map((transaction) => (
                     <TableRow key={`${transaction.type}-${transaction.id}`}>
                       <TableCell>{transaction.displayDate}</TableCell>
+                      <TableCell className="text-sm text-gray-600">{transaction.displayTime}</TableCell>
                       <TableCell className="font-medium">
                         {transaction.vendor?.name || 'N/A'}
                       </TableCell>
                       <TableCell>{transaction.vendor?.number || 'N/A'}</TableCell>
                       <TableCell>
-                        <Badge className={transaction.type === 'phone' ? 'phone' : 'tv'}>
+                        <Badge className={transaction.type === 'phone' ? 'bg-telefonia-100 text-telefonia-800' : 'bg-television-100 text-television-800'}>
                           {transaction.type === 'phone' ? (
                             <>
                               <Phone className="w-3 h-3 mr-1" />

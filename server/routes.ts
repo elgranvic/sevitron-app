@@ -231,19 +231,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const vendorMap = new Map(vendors.map(v => [v.id, v]));
 
       const allTransactions = [
-        ...phoneSales.map(sale => ({
-          ...sale,
-          type: 'phone',
-          vendor: vendorMap.get(sale.vendorId),
-          displayDate: new Date(sale.timestamp).toLocaleDateString('es-ES')
-        })),
-        ...tvSales.map(sale => ({
-          ...sale,
-          type: 'tv',
-          vendor: vendorMap.get(sale.vendorId),
-          displayDate: new Date(sale.timestamp).toLocaleDateString('es-ES')
-        }))
-      ].sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+        ...phoneSales.map(sale => {
+          const timestamp = sale.timestamp ? new Date(sale.timestamp) : new Date();
+          return {
+            ...sale,
+            type: 'phone' as const,
+            vendor: vendorMap.get(sale.vendorId),
+            displayDate: timestamp.toLocaleDateString('es-ES'),
+            displayTime: timestamp.toLocaleTimeString('es-ES', { 
+              hour: '2-digit', 
+              minute: '2-digit' 
+            })
+          };
+        }),
+        ...tvSales.map(sale => {
+          const timestamp = sale.timestamp ? new Date(sale.timestamp) : new Date();
+          return {
+            ...sale,
+            type: 'tv' as const,
+            vendor: vendorMap.get(sale.vendorId),
+            displayDate: timestamp.toLocaleDateString('es-ES'),
+            displayTime: timestamp.toLocaleTimeString('es-ES', { 
+              hour: '2-digit', 
+              minute: '2-digit' 
+            })
+          };
+        })
+      ].sort((a, b) => {
+        const timestampA = a.timestamp ? new Date(a.timestamp).getTime() : 0;
+        const timestampB = b.timestamp ? new Date(b.timestamp).getTime() : 0;
+        return timestampB - timestampA;
+      });
 
       res.json(allTransactions);
     } catch (error) {
