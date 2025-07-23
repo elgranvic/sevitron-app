@@ -1,0 +1,171 @@
+/* Professional Modern Styles */
+@layer components {
+  /* Professional Header */
+  .header-professional {
+    @apply bg-gradient-to-r from-slate-50 to-blue-50 border-b border-slate-200 shadow-sm;
+  }
+  
+  /* Enhanced Samsung Logo */
+  .samsung-logo-container {
+    @apply flex items-center justify-center p-2 bg-gradient-to-r from-blue-600 to-indigo-700 rounded-lg shadow-md;
+  }
+  
+  /* Professional Cards */
+  .card-modern {
+    @apply bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-slate-200/60 hover:shadow-xl transition-all duration-300 hover:-translate-y-1;
+  }
+  
+  .card-control-panel {
+    @apply bg-gradient-to-br from-white to-slate-50 rounded-xl shadow-md border border-slate-200/80;
+  }
+  
+  /* Quick Sale Enhanced */
+  .quick-sale-container {
+    @apply bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 rounded-xl border-2 border-blue-200 shadow-inner p-6;
+  }
+  
+  .quick-sale-input {
+    @apply text-2xl font-bold h-14 bg-white/90 border-2 border-blue-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 rounded-lg shadow-sm transition-all duration-200;
+  }
+  
+  /* Professional Buttons */
+  .btn-control {
+    @apply px-6 py-3 rounded-lg font-semibold text-sm transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5 focus:outline-none focus:ring-4 focus:ring-opacity-50;
+  }
+  
+  .btn-primary-modern {
+    @apply btn-control bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white focus:ring-blue-200;
+  }
+  
+  .btn-telefonia-modern {
+    @apply btn-control bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white focus:ring-emerald-200;
+  }
+  
+  .btn-television-modern {
+    @apply btn-control bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-700 hover:to-red-700 text-white focus:ring-rose-200;
+  }
+  
+  .btn-admin-modern {
+    @apply btn-control bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white focus:ring-orange-200;
+  }
+  
+  /* Vendor Cards Professional */
+  .vendor-card-professional {
+    @apply bg-white rounded-xl shadow-md border border-slate-200 hover:shadow-lg hover:border-slate-300 transition-all duration-300 overflow-hidden;
+  }
+  
+  .vendor-header {
+    @apply bg-gradient-to-r from-slate-50 to-blue-50 px-6 py-4 border-b border-slate-200;
+  }
+  
+  .vendor-content {
+    @apply p-6 space-y-4;
+  }
+  
+  /* Professional Stats */
+  .stat-container {
+    @apply flex items-center justify-between p-4 bg-gradient-to-r from-slate-50 to-white rounded-lg border border-slate-200;
+  }
+  
+  .stat-value-telefonia {
+    @apply text-2xl font-bold text-emerald-700;
+  }
+  
+  .stat-value-television {
+    @apply text-2xl font-bold text-rose-700;
+  }
+  
+  .stat-label {
+    @apply text-sm font-medium text-slate-600 uppercase tracking-wide;
+  }
+  
+  /* Enhanced Table Styles */
+  .table-modern {
+    @apply bg-white rounded-xl overflow-hidden shadow-lg border border-slate-200;
+  }
+  
+  .table-modern thead {
+    @apply bg-gradient-to-r from-slate-100 to-blue-100;
+  }
+  
+  .table-modern th {
+    @apply px-6 py-4 text-left text-xs font-semibold text-slate-700 uppercase tracking-wider border-b border-slate-200;
+  }
+  
+  .table-modern td {
+    @apply px-6 py-4 text-sm text-slate-600 border-b border-slate-100;
+  }
+  
+  .table-modern tbody tr:hover {
+    @apply bg-gradient-to-r from-slate-50 to-blue-50;
+  }
+  
+  /* Professional Badges */
+  .badge-telefonia-modern {
+    @apply inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-gradient-to-r from-emerald-100 to-teal-100 text-emerald-800 border border-emerald-200;
+  }
+  
+  .badge-television-modern {
+    @apply inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-gradient-to-r from-rose-100 to-red-100 text-rose-800 border border-rose-200;
+  }
+  
+  /* Professional Inputs */
+  .input-modern {
+    @apply bg-white/90 border-2 border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 rounded-lg px-4 py-3 text-slate-900 placeholder:text-slate-400 shadow-sm transition-all duration-200;
+  }
+  
+  /* Dashboard Background */
+  .dashboard-bg {
+    @apply min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50;
+  }
+  
+  /* Professional Dropdowns */
+  .dropdown-modern {
+    @apply bg-white rounded-lg shadow-lg border border-slate-200 py-2 min-w-[200px];
+  }
+  
+  .dropdown-item-modern {
+    @apply px-4 py-3 text-sm text-slate-700 hover:bg-gradient-to-r hover:from-blue-50 hover:to-indigo-50 hover:text-blue-700 transition-all duration-200 cursor-pointer flex items-center space-x-2;
+  }
+  
+  /* Enhanced Samsung Logo */
+  .samsung-logo-professional {
+    background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 50%, #1e40af 100%);
+    border-radius: 12px;
+    padding: 8px 16px;
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    border: 2px solid rgba(59, 130, 246, 0.2);
+  }
+  
+  /* Professional Icons */
+  .icon-professional {
+    @apply w-5 h-5 text-slate-600;
+  }
+  
+  /* Smooth Animations */
+  .animate-fade-in {
+    animation: fadeIn 0.5s ease-in-out;
+  }
+  
+  .animate-slide-up {
+    animation: slideUp 0.3s ease-out;
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Professional Color Overrides */
+.text-telefonia-600 { @apply text-emerald-700; }
+.text-telefonia-800 { @apply text-emerald-800; }
+.bg-telefonia-100 { @apply bg-emerald-100; }
+.text-television-600 { @apply text-rose-700; }
+.text-television-800 { @apply text-rose-800; }
+.bg-television-100 { @apply bg-rose-100; }

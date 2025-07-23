@@ -14,6 +14,7 @@ import { useToast } from "@/hooks/use-toast";
 import { ChevronDown, Phone, Tv, Play, Plus, Edit, Trash2, BarChart3, TrendingUp, Zap, Clock, History, Undo2, Shield } from "lucide-react";
 import type { Vendor } from "@shared/schema";
 
+
 interface DashboardData {
   vendor: Vendor;
   phoneToday: string;
@@ -401,30 +402,35 @@ export default function Dashboard() {
   const lowestGreenVendor = sortedDashboardData[0]; // Already sorted by lowest green total first
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="dashboard-bg">
       {/* Header */}
-      <header className="bg-white shadow-sm border-b border-gray-200">
+      <header className="header-professional">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center space-x-4">
-              <div className="flex items-center space-x-3">
-                <svg className="w-32 h-12" viewBox="0 0 400 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <div className="samsung-logo-container">
+                <svg className="w-36 h-14" viewBox="0 0 450 90" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <defs>
-                    <linearGradient id="samsungGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                      <stop offset="0%" stopColor="#1E3A8A" />
-                      <stop offset="50%" stopColor="#3B82F6" />
-                      <stop offset="100%" stopColor="#1E40AF" />
+                    <linearGradient id="samsungGradientPro" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="#ffffff" />
+                      <stop offset="50%" stopColor="#f8fafc" />
+                      <stop offset="100%" stopColor="#e2e8f0" />
                     </linearGradient>
+                    <filter id="textShadow">
+                      <feDropShadow dx="0" dy="2" stdDeviation="3" floodOpacity="0.3"/>
+                    </filter>
                   </defs>
-                  <rect width="400" height="80" rx="8" fill="url(#samsungGradient)" stroke="#1E40AF" strokeWidth="2"/>
-                  <text x="200" y="48" textAnchor="middle" fill="white" fontSize="28" fontWeight="bold" fontFamily="Arial, sans-serif" letterSpacing="2px">SAMSUNG</text>
-                  <circle cx="50" cy="40" r="6" fill="white" opacity="0.3"/>
-                  <circle cx="350" cy="40" r="6" fill="white" opacity="0.3"/>
+                  <text x="225" y="55" textAnchor="middle" fill="url(#samsungGradientPro)" fontSize="32" fontWeight="bold" fontFamily="Arial, sans-serif" letterSpacing="3px" filter="url(#textShadow)">SAMSUNG</text>
                 </svg>
               </div>
-              <div className="bg-blue-50 px-3 py-1 rounded-md">
-                <span className="text-sm font-medium text-blue-700">
-                  {new Date().toLocaleDateString('es-ES')}
+              <div className="bg-gradient-to-r from-blue-100 to-indigo-100 px-4 py-2 rounded-lg shadow-sm border border-blue-200">
+                <span className="text-sm font-semibold text-blue-800 tracking-wide">
+                  {new Date().toLocaleDateString('es-ES', { 
+                    weekday: 'long', 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                  })}
                 </span>
               </div>
             </div>
@@ -451,21 +457,20 @@ export default function Dashboard() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {/* Control Panel */}
-        <Card className="mb-6">
-
-          <CardContent className="p-6">
+        <div className="card-control-panel mb-8 animate-fade-in">
+          <div className="p-8">
             {/* Quick Sale Input */}
-            <div className="mb-4 p-6 bg-gradient-to-r from-blue-50 to-green-50 rounded-lg border-2 border-blue-200">
+            <div className="quick-sale-container mb-6">
               <div className="flex items-center space-x-4">
                 <div className="flex-1">
-                  <Label htmlFor="quickSale" className="text-lg font-bold text-blue-700">🚀 Venta Rápida</Label>
+                  <Label htmlFor="quickSale" className="text-xl font-bold text-indigo-800 mb-3 block">🚀 Venta Rápida</Label>
                   <Input
                     id="quickSale"
                     type="number"
-                    placeholder="Ingrese monto..."
+                    placeholder="Ingrese el monto de la venta..."
                     value={quickSaleAmount}
                     onChange={(e) => setQuickSaleAmount(e.target.value)}
-                    className="text-xl font-bold h-12 border-2 border-blue-300 focus:border-blue-500 w-full"
+                    className="quick-sale-input w-full"
                   />
                 </div>
                 <div className="text-xs text-gray-500 space-y-1">
@@ -475,11 +480,11 @@ export default function Dashboard() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
               <Dialog open={showDayStart} onOpenChange={setShowDayStart}>
                 <DialogTrigger asChild>
-                  <Button className="flex items-center justify-center px-4 py-3 bg-blue-600 hover:bg-blue-700">
-                    <Play className="w-4 h-4 mr-2" />
+                  <Button className="btn-primary-modern">
+                    <Play className="w-5 h-5 mr-2" />
                     Arranque de Día
                   </Button>
                 </DialogTrigger>
@@ -546,8 +551,8 @@ export default function Dashboard() {
 
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button className="w-full flex items-center justify-center px-4 py-3 bg-telefonia-600 hover:bg-telefonia-700">
-                    <Phone className="w-4 h-4 mr-2" />
+                  <Button className="btn-telefonia-modern w-full">
+                    <Phone className="w-5 h-5 mr-2" />
                     Venta Telefonía
                     <ChevronDown className="w-4 h-4 ml-2" />
                   </Button>
@@ -567,8 +572,8 @@ export default function Dashboard() {
 
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button className="w-full flex items-center justify-center px-4 py-3 bg-television-600 hover:bg-television-700">
-                    <Tv className="w-4 h-4 mr-2" />
+                  <Button className="btn-television-modern w-full">
+                    <Tv className="w-5 h-5 mr-2" />
                     Venta Televisión
                     <ChevronDown className="w-4 h-4 ml-2" />
                   </Button>
@@ -588,8 +593,8 @@ export default function Dashboard() {
 
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button className="flex items-center justify-center px-4 py-3 bg-orange-600 hover:bg-orange-700">
-                    <Shield className="w-4 h-4 mr-2" />
+                  <Button className="btn-admin-modern">
+                    <Shield className="w-5 h-5 mr-2" />
                     Admin
                     <ChevronDown className="w-4 h-4 ml-2" />
                   </Button>
@@ -611,58 +616,64 @@ export default function Dashboard() {
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
         {/* Sales History Panel */}
         {showSalesHistory && (
-          <Card className="mb-6">
-            <div className="px-6 py-4 border-b border-gray-200">
-              <h3 className="text-lg font-medium text-gray-900">Historial de Ventas del Día</h3>
+          <div className="card-modern mb-8 animate-slide-up">
+            <div className="vendor-header">
+              <h3 className="text-xl font-bold text-slate-800">📊 Historial de Ventas del Día</h3>
             </div>
-            <CardContent className="p-6">
+            <div className="vendor-content">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <h4 className="font-medium text-telefonia-800 mb-3">Ventas de Telefonía</h4>
+                  <h4 className="text-lg font-bold text-emerald-800 mb-4 flex items-center">
+                    <Phone className="w-5 h-5 mr-2" />
+                    Ventas de Telefonía
+                  </h4>
                   <div className="space-y-2 max-h-40 overflow-y-auto">
                     {todayPhoneSales.length > 0 ? (
                       todayPhoneSales.map((sale: any, index: number) => (
-                        <div key={index} className="flex justify-between items-center p-2 bg-telefonia-50 rounded">
-                          <span className="text-sm">
+                        <div key={index} className="stat-container">
+                          <span className="text-sm font-medium text-slate-700">
                             {vendors.find(v => v.id === sale.vendorId)?.name || 'N/A'}
                           </span>
-                          <span className="font-medium text-telefonia-700">
+                          <span className="stat-value-telefonia">
                             €{parseFloat(sale.amount).toLocaleString('es-ES', { minimumFractionDigits: 2 })}
                           </span>
                         </div>
                       ))
                     ) : (
-                      <p className="text-gray-500 text-sm">Sin ventas de telefonía hoy</p>
+                      <p className="text-slate-500 text-sm italic">Sin ventas de telefonía hoy</p>
                     )}
                   </div>
                 </div>
                 <div>
-                  <h4 className="font-medium text-television-800 mb-3">Ventas de Televisión</h4>
+                  <h4 className="text-lg font-bold text-rose-800 mb-4 flex items-center">
+                    <Tv className="w-5 h-5 mr-2" />
+                    Ventas de Televisión
+                  </h4>
                   <div className="space-y-2 max-h-40 overflow-y-auto">
                     {todayTvSales.length > 0 ? (
                       todayTvSales.slice(0, 10).map((sale: any, index: number) => (
-                        <div key={index} className="flex justify-between items-center p-2 bg-television-50 rounded">
-                          <span className="text-sm">
+                        <div key={index} className="stat-container">
+                          <span className="text-sm font-medium text-slate-700">
                             {vendors.find(v => v.id === sale.vendorId)?.name || 'N/A'}
                           </span>
-                          <span className="font-medium text-television-700">
+                          <span className="stat-value-television">
                             €{parseFloat(sale.amount).toLocaleString('es-ES', { minimumFractionDigits: 2 })}
                           </span>
                         </div>
                       ))
                     ) : (
-                      <p className="text-gray-500 text-sm">Sin ventas de TV registradas</p>
+                      <p className="text-slate-500 text-sm italic">Sin ventas de televisión hoy</p>
                     )}
                   </div>
                 </div>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         )}
 
         {/* Weekly Trends Panel */}
@@ -692,10 +703,10 @@ export default function Dashboard() {
         )}
 
         {/* Vendors Management */}
-        <Card className="mb-6">
-          <div className="px-6 py-4 border-b border-gray-200">
+        <div className="card-modern mb-8">
+          <div className="vendor-header">
             <div className="flex justify-between items-center">
-              <h2 className="text-lg font-medium text-gray-900">Gestión de Vendedores</h2>
+              <h2 className="text-xl font-bold text-slate-800">Gestión de Vendedores</h2>
               <Dialog open={showAddVendor} onOpenChange={setShowAddVendor}>
                 <DialogTrigger asChild>
                   <Button className="px-4 py-2 bg-gray-600 hover:bg-gray-700">
@@ -870,16 +881,16 @@ export default function Dashboard() {
               )}
             </DialogContent>
           </Dialog>
-          <div className="overflow-x-auto">
+          <div className="table-modern">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Número</TableHead>
-                  <TableHead>Nombre</TableHead>
-                  <TableHead>Telefonía Hoy</TableHead>
-                  <TableHead>Televisión Total</TableHead>
-                  <TableHead>Venta Rápida</TableHead>
-                  <TableHead>Acciones</TableHead>
+                  <TableHead className="text-slate-700 font-semibold">Número</TableHead>
+                  <TableHead className="text-slate-700 font-semibold">Nombre</TableHead>
+                  <TableHead className="text-slate-700 font-semibold">Telefonía Hoy</TableHead>
+                  <TableHead className="text-slate-700 font-semibold">Televisión Total</TableHead>
+                  <TableHead className="text-slate-700 font-semibold">Venta Rápida</TableHead>
+                  <TableHead className="text-slate-700 font-semibold">Acciones</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -895,15 +906,15 @@ export default function Dashboard() {
                       )}
                     </TableCell>
                     <TableCell>
-                      <Badge className="bg-telefonia-100 text-telefonia-800">
+                      <div className="badge-telefonia-modern">
                         €{(parseFloat(data.totalGreen || data.phoneToday || "0") + parseFloat(data.startingDifference || "0")).toLocaleString('es-ES', { minimumFractionDigits: 2 })}
-                      </Badge>
+                      </div>
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center space-x-2">
-                        <Badge className="bg-television-100 text-television-800">
+                        <div className="badge-television-modern">
                           €{parseFloat(data.tvTotal || "0").toLocaleString('es-ES', { minimumFractionDigits: 2 })}
-                        </Badge>
+                        </div>
                         {lowestTvVendor && data.vendor.id === lowestTvVendor.vendor.id && (
                           <Badge variant="outline" className="bg-yellow-50 text-yellow-700 border-yellow-300 text-xs">
                             ⭐ PRÓXIMO
@@ -917,7 +928,7 @@ export default function Dashboard() {
                           size="sm" 
                           onClick={() => handleQuickSale(data.vendor.id, 'phone')}
                           disabled={!quickSaleAmount || phoneSaleMutation.isPending}
-                          className="bg-telefonia-600 hover:bg-telefonia-700 text-white px-2 py-1"
+                          className="btn-telefonia-modern text-xs px-3 py-1"
                           title="Venta Rápida Teléfono"
                         >
                           <Phone className="w-3 h-3 mr-1" />
@@ -927,7 +938,7 @@ export default function Dashboard() {
                           size="sm" 
                           onClick={() => handleQuickSale(data.vendor.id, 'tv')}
                           disabled={!quickSaleAmount || tvSaleMutation.isPending}
-                          className="bg-television-600 hover:bg-television-700 text-white px-2 py-1"
+                          className="btn-television-modern text-xs px-3 py-1"
                           title="Venta Rápida TV"
                         >
                           <Tv className="w-3 h-3 mr-1" />
@@ -969,7 +980,7 @@ export default function Dashboard() {
               </TableBody>
             </Table>
           </div>
-        </Card>
+        </div>
 
 
       </div>
