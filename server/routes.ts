@@ -212,13 +212,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin routes for transaction management
-  const ADMIN_PASSWORD = "admin2025";
+  const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+
+  // Validate admin password is configured
+  if (!ADMIN_PASSWORD) {
+    console.error("ADMIN_PASSWORD environment variable is not set");
+  }
 
   app.get("/api/admin/all-transactions", async (req, res) => {
     try {
       const { password } = req.query;
       
-      if (password !== ADMIN_PASSWORD) {
+      if (!ADMIN_PASSWORD || password !== ADMIN_PASSWORD) {
         return res.status(401).json({ message: "Clave de administrador incorrecta" });
       }
 
@@ -275,7 +280,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { password, amount } = req.body;
       const id = parseInt(req.params.id);
       
-      if (password !== ADMIN_PASSWORD) {
+      if (!ADMIN_PASSWORD || password !== ADMIN_PASSWORD) {
         return res.status(401).json({ message: "Clave de administrador incorrecta" });
       }
 
@@ -296,7 +301,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { password } = req.body;
       const id = parseInt(req.params.id);
       
-      if (password !== ADMIN_PASSWORD) {
+      if (!ADMIN_PASSWORD || password !== ADMIN_PASSWORD) {
         return res.status(401).json({ message: "Clave de administrador incorrecta" });
       }
 
@@ -317,7 +322,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { password, amount } = req.body;
       const id = parseInt(req.params.id);
       
-      if (password !== ADMIN_PASSWORD) {
+      if (!ADMIN_PASSWORD || password !== ADMIN_PASSWORD) {
         return res.status(401).json({ message: "Clave de administrador incorrecta" });
       }
 
@@ -338,7 +343,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { password } = req.body;
       const id = parseInt(req.params.id);
       
-      if (password !== ADMIN_PASSWORD) {
+      if (!ADMIN_PASSWORD || password !== ADMIN_PASSWORD) {
         return res.status(401).json({ message: "Clave de administrador incorrecta" });
       }
 
