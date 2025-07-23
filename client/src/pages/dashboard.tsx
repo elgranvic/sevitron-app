@@ -640,7 +640,7 @@ export default function Dashboard() {
                     </TableCell>
                     <TableCell>
                       <Badge className="bg-telefonia-100 text-telefonia-800">
-                        €{parseFloat(data.phoneToday || "0").toLocaleString('es-ES', { minimumFractionDigits: 2 })}
+                        €{(parseFloat(data.phoneToday || "0") + parseFloat(data.startingDifference || "0")).toLocaleString('es-ES', { minimumFractionDigits: 2 })}
                       </Badge>
                     </TableCell>
                     <TableCell>
