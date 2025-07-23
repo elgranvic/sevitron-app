@@ -54,17 +54,31 @@ export default function Admin() {
   const updateTransactionMutation = useMutation({
     mutationFn: async ({ id, type, amount }: { id: number; type: 'phone' | 'tv'; amount: string }) => {
       const endpoint = type === 'phone' ? `/api/admin/phone-sale/${id}` : `/api/admin/tv-sale/${id}`;
-      return apiRequest(endpoint, "PUT", { password: adminPassword, amount });
+      const response = await fetch(endpoint, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ password: adminPassword, amount }),
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Error al actualizar la transacción');
+      }
+      
+      return response.json();
     },
     onSuccess: () => {
       toast({
         title: "Transacción actualizada",
         description: "La transacción se ha actualizado correctamente",
       });
-      refetchTransactions();
       setShowEditDialog(false);
       setEditingTransaction(null);
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/all-transactions"] });
       queryClient.invalidateQueries({ queryKey: ["/api/dashboard"] });
+      refetchTransactions();
     },
     onError: (error: any) => {
       console.error("Error updating transaction:", error);
@@ -80,17 +94,31 @@ export default function Admin() {
   const deleteTransactionMutation = useMutation({
     mutationFn: async ({ id, type }: { id: number; type: 'phone' | 'tv' }) => {
       const endpoint = type === 'phone' ? `/api/admin/phone-sale/${id}` : `/api/admin/tv-sale/${id}`;
-      return apiRequest(endpoint, "DELETE", { password: adminPassword });
+      const response = await fetch(endpoint, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ password: adminPassword }),
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Error al eliminar la transacción');
+      }
+      
+      return response.json();
     },
     onSuccess: () => {
       toast({
         title: "Transacción eliminada",
         description: "La transacción se ha eliminado correctamente",
       });
-      refetchTransactions();
       setShowDeleteDialog(false);
       setDeletingTransaction(null);
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/all-transactions"] });
       queryClient.invalidateQueries({ queryKey: ["/api/dashboard"] });
+      refetchTransactions();
     },
     onError: (error: any) => {
       console.error("Error deleting transaction:", error);
