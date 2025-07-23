@@ -551,7 +551,7 @@ export default function Dashboard() {
 
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button className="btn-telefonia-modern">
+                  <Button className="bg-green-600 hover:bg-green-700 text-white">
                     <Phone className="w-5 h-5 mr-2" />
                     Venta Telefonía
                     <ChevronDown className="w-4 h-4 ml-2" />
@@ -572,7 +572,7 @@ export default function Dashboard() {
 
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button className="btn-television-modern">
+                  <Button className="bg-red-600 hover:bg-red-700 text-white">
                     <Tv className="w-5 h-5 mr-2" />
                     Venta Televisión
                     <ChevronDown className="w-4 h-4 ml-2" />
@@ -928,7 +928,7 @@ export default function Dashboard() {
                           size="sm" 
                           onClick={() => handleQuickSale(data.vendor.id, 'phone')}
                           disabled={!quickSaleAmount || phoneSaleMutation.isPending}
-                          className="btn-telefonia-modern text-xs px-3 py-1"
+                          className="bg-green-600 hover:bg-green-700 text-white text-xs px-3 py-1"
                           title="Venta Rápida Teléfono"
                         >
                           <Phone className="w-3 h-3 mr-1" />
@@ -938,7 +938,7 @@ export default function Dashboard() {
                           size="sm" 
                           onClick={() => handleQuickSale(data.vendor.id, 'tv')}
                           disabled={!quickSaleAmount || tvSaleMutation.isPending}
-                          className="btn-television-modern text-xs px-3 py-1"
+                          className="bg-red-600 hover:bg-red-700 text-white text-xs px-3 py-1"
                           title="Venta Rápida TV"
                         >
                           <Tv className="w-3 h-3 mr-1" />
