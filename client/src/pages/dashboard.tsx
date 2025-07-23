@@ -282,10 +282,8 @@ export default function Dashboard() {
     return currentTv < prevTv ? current : prev;
   }, dashboardData[0]);
 
-  // Calculate total balance for header display
-  const totalPhoneToday = dashboardData.reduce((sum, data) => sum + parseFloat(data.phoneToday || "0"), 0);
-  const totalTvYear = dashboardData.reduce((sum, data) => sum + parseFloat(data.tvTotal || "0"), 0);
-  const totalBalance = totalPhoneToday + totalTvYear;
+  // Find vendor with lowest green total (phone + TV + starting difference) for phone sales assignment
+  const lowestGreenVendor = sortedDashboardData[0]; // Already sorted by lowest green total first
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -301,11 +299,20 @@ export default function Dashboard() {
                 </span>
               </div>
             </div>
-            <div className="flex items-center space-x-3">
-              <div className="text-right">
-                <div className="text-sm text-gray-500">Balance Total</div>
-                <div className="text-lg font-bold text-gray-900">
-                  €{totalBalance.toLocaleString('es-ES', { minimumFractionDigits: 2 })}
+            <div className="flex items-center space-x-6">
+              {/* Vendor for Phone Sales (Green) */}
+              <div className="text-center">
+                <div className="text-sm text-gray-500">Próxima Venta Telefonía</div>
+                <div className="text-lg font-bold text-telefonia-600">
+                  {lowestGreenVendor?.vendor.name.split(' ')[0] || 'N/A'}
+                </div>
+              </div>
+              
+              {/* Vendor for TV Sales (Red) */}
+              <div className="text-center">
+                <div className="text-sm text-gray-500">Próxima Venta Televisión</div>
+                <div className="text-lg font-bold text-television-600">
+                  {lowestTvVendor?.vendor.name.split(' ')[0] || 'N/A'}
                 </div>
               </div>
             </div>
