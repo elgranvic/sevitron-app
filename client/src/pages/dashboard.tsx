@@ -540,7 +540,7 @@ export default function Dashboard() {
                         >
                           Cancelar
                         </Button>
-                        <Button type="submit" disabled={dayStartMutation.isPending}>
+                        <Button type="submit" disabled={dayStartMutation.isPending} className="btn-primary-modern">
                           Iniciar Día
                         </Button>
                       </div>
@@ -551,7 +551,7 @@ export default function Dashboard() {
 
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button className="btn-telefonia-modern w-full">
+                  <Button className="btn-telefonia-modern">
                     <Phone className="w-5 h-5 mr-2" />
                     Venta Telefonía
                     <ChevronDown className="w-4 h-4 ml-2" />
@@ -572,7 +572,7 @@ export default function Dashboard() {
 
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button className="btn-television-modern w-full">
+                  <Button className="btn-television-modern">
                     <Tv className="w-5 h-5 mr-2" />
                     Venta Televisión
                     <ChevronDown className="w-4 h-4 ml-2" />
