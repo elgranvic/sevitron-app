@@ -37,18 +37,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put("/api/vendors/:id", async (req, res) => {
     try {
       const id = parseInt(req.params.id);
+      
+      // Check if vendor exists
+      const existingVendor = await storage.getVendor(id);
+      if (!existingVendor) {
+        return res.status(404).json({ message: "Vendor not found" });
+      }
+      
+      // Check if the new number conflicts with another vendor (only if number is changing)
+      if (req.body.number !== existingVendor.number) {
+        const vendorWithSameNumber = await storage.getVendorByNumber(req.body.number);
+        if (vendorWithSameNumber && vendorWithSameNumber.id !== id) {
+          return res.status(400).json({ message: "El número de vendedor ya existe" });
+        }
+      }
+      
       const vendor = insertVendorSchema.parse({
         ...req.body,
         name: req.body.name.toUpperCase(),
         number: req.body.number
       });
+      
       const updated = await storage.updateVendor(id, vendor);
       if (!updated) {
         return res.status(404).json({ message: "Vendor not found" });
       }
       res.json(updated);
     } catch (error) {
-      res.status(400).json({ message: "Invalid vendor data" });
+      console.error("Error updating vendor:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          message: "Datos de vendedor inválidos", 
+          errors: error.errors 
+        });
+      }
+      res.status(500).json({ message: "Error interno del servidor" });
     }
   });
 

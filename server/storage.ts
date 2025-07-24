@@ -193,9 +193,7 @@ export class DatabaseStorage implements IStorage {
       .where(and(eq(phoneSalesHistory.vendorId, vendorId), eq(phoneSalesHistory.date, date)));
   }
 
-  async getAllTvSales(): Promise<TvSalesHistory[]> {
-    return await db.select().from(tvSalesHistory).orderBy(desc(tvSalesHistory.timestamp));
-  }
+
 
   // Admin functions for transaction management
   async getAllPhoneSales(): Promise<PhoneSalesHistory[]> {
@@ -213,7 +211,7 @@ export class DatabaseStorage implements IStorage {
 
   async deletePhoneSale(id: number): Promise<boolean> {
     const result = await db.delete(phoneSalesHistory).where(eq(phoneSalesHistory.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount ?? 0) > 0;
   }
 
   async updateTvSale(id: number, amount: string): Promise<TvSalesHistory | undefined> {
@@ -227,7 +225,7 @@ export class DatabaseStorage implements IStorage {
 
   async deleteTvSale(id: number): Promise<boolean> {
     const result = await db.delete(tvSalesHistory).where(eq(tvSalesHistory.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount ?? 0) > 0;
   }
 
   async addTvSale(sale: InsertTvSales): Promise<TvSalesHistory> {
