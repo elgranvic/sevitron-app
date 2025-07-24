@@ -54,12 +54,12 @@ export default function Dashboard() {
   });
 
   // Fetch today's sales history
-  const { data: todayPhoneSales = [] } = useQuery({
+  const { data: todayPhoneSales = [] } = useQuery<any[]>({
     queryKey: ["/api/phone-sales", today],
     enabled: showSalesHistory,
   });
 
-  const { data: todayTvSales = [] } = useQuery({
+  const { data: todayTvSales = [] } = useQuery<any[]>({
     queryKey: ["/api/tv-sales", today], 
     enabled: showSalesHistory,
   });
@@ -85,7 +85,19 @@ export default function Dashboard() {
   // Edit vendor mutation
   const editVendorMutation = useMutation({
     mutationFn: async ({ id, vendor }: { id: number; vendor: { number: string; name: string } }) => {
-      const response = await apiRequest("PUT", `/api/vendors/${id}`, vendor);
+      const response = await fetch(`/api/vendors/${id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(vendor),
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Error al actualizar vendedor');
+      }
+      
       return response.json();
     },
     onSuccess: () => {
@@ -95,8 +107,12 @@ export default function Dashboard() {
       setEditingVendor(null);
       toast({ title: "Vendedor actualizado exitosamente" });
     },
-    onError: () => {
-      toast({ title: "Error al actualizar vendedor", variant: "destructive" });
+    onError: (error: any) => {
+      console.error("Error updating vendor:", error);
+      toast({ 
+        title: error.message || "Error al actualizar vendedor", 
+        variant: "destructive" 
+      });
     },
   });
 
